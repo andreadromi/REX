@@ -1,8 +1,6 @@
 import {captureExploration} from "./exploration-capture.js";
 import {captureMotion} from "./motion-profile.js";
-import {missionCaptureContext,recordMission} from "./mission-session.js";
-import {stat} from "node:fs/promises";
-import {join} from "node:path";
+import {missionCaptureContext,recordMission,missionCancelled} from "./mission-session.js";
 const id=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(x);
 const selector=x=>typeof x==="string"&&x.length>0&&x.length<=500;
 const object=x=>x&&typeof x==="object"&&!Array.isArray(x);
@@ -39,18 +37,23 @@ export async function draftWebMission(plan,options){
   const approved=webMissionPlan(plan),result=await capture(approved,approved.referenceUrl,options),goal=result.goal;
   return {...goal,policy:goal.policy?{...goal.policy,webCapture:approved}:null,scope:"review capture plan, URLs, exclusions and measured reference before mission initialization; finite local fixture only"};
 }
-async function cancelled(dir){try{await stat(join(dir,"loop.cancel"));return true;}catch(e){if(e.code==="ENOENT")return false;throw e;}}
 export async function captureWebMissionStep(dir,{expectedPolicyHash,expectedAttempt}={},options){
   if(typeof expectedPolicyHash!=="string"||!/^[a-f0-9]{64}$/.test(expectedPolicyHash)||!Number.isInteger(expectedAttempt)||expectedAttempt<0)throw Error("Approved policy hash and current attempt required");
   const {policy,status,maxAttempts}=await missionCaptureContext(dir,{expectedPolicyHash});
   if(status.attempt!==expectedAttempt)throw Error("Mission attempt changed; refresh status before capture");
-  if(await cancelled(dir))throw Error("Mission cancelled by operator");
+  if(await missionCancelled(dir))throw Error("Mission cancelled by operator");
   if(status.decision==="stop")return {...status,recorded:false};
   if(status.attempt>=maxAttempts)throw Error("Mission budget exhausted before capture");
   if(!policy.webCapture||policy.evidence!==undefined||policy.exploration!==undefined)throw Error("Web capture-only mission required");
   const plan=webMissionPlan(policy.webCapture);
-  const result=await capture(plan,plan.targetUrl,options,{target:true});
-  if(await cancelled(dir))throw Error("Mission cancelled during capture; results not recorded");
+  let result;
+  try{result=await capture(plan,plan.targetUrl,options,{target:true});}
+  catch{
+    if(await missionCancelled(dir))throw Error("Mission cancelled during capture; results not recorded");
+    const failed=await recordMission(dir,{target:{schemaVersion:1,scenarios:[]}},{expectedPolicyHash,expectedAttempt});
+    return {...failed,captureFailed:true};
+  }
+  if(await missionCancelled(dir))throw Error("Mission cancelled during capture; results not recorded");
   // Always record measured discrepancies, even if the target cannot define a complete reference.
   return recordMission(dir,{target:result.target},{expectedPolicyHash,expectedAttempt});
 }

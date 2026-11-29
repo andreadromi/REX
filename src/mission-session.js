@@ -48,19 +48,27 @@ function outcome(policy,state,manifest){
   const stop=!result.pass&&(h.length>=manifest.maxAttempts||repeats>=manifest.stallLimit);
   return {...result,decision:stop?"stop":result.decision,reason:stop?(h.length>=manifest.maxAttempts?"Attempt budget exhausted":"Repeated identical observations"):"",attempt:h.length,policyHash:manifest.policyHash};
 }
+export async function missionCancelled(dir){
+  try{await stat(join(dir,"loop.cancel"));return true;}catch(e){if(e.code==="ENOENT")return false;throw e;}
+}
+const cancelledOutcome=result=>({...result,pass:false,decision:"stop",reason:"Mission cancelled by operator"});
+async function currentOutcome(dir,policy,state,manifest){
+  const result=outcome(policy,state,manifest);
+  return await missionCancelled(dir)?cancelledOutcome(result):result;
+}
 function requirePolicy(manifest,expectedPolicyHash){
   if(expectedPolicyHash!==undefined&&(!isHash(expectedPolicyHash)||manifest.policyHash!==expectedPolicyHash))throw Error("Approved mission policy hash mismatch");
 }
 export async function missionStatus(dir,{expectedPolicyHash}={}){
   const {policy,state,manifest}=await inspect(dir);
   requirePolicy(manifest,expectedPolicyHash);
-  return outcome(policy,state,manifest);
+  return currentOutcome(dir,policy,state,manifest);
 }
 // Local capture preflight; callers must still use the locked record operation.
 export async function missionCaptureContext(dir,{expectedPolicyHash}={}){
   const {policy,state,manifest}=await inspect(dir);
   requirePolicy(manifest,expectedPolicyHash);
-  return {policy,status:outcome(policy,state,manifest),maxAttempts:manifest.maxAttempts};
+  return {policy,status:await currentOutcome(dir,policy,state,manifest),maxAttempts:manifest.maxAttempts};
 }
 export async function recordMission(dir,input,{expectedPolicyHash,expectedAttempt}={}){
   if(expectedAttempt!==undefined&&(!Number.isInteger(expectedAttempt)||expectedAttempt<0))throw TypeError("Invalid expected attempt");
@@ -70,7 +78,7 @@ export async function recordMission(dir,input,{expectedPolicyHash,expectedAttemp
     const {policy,manifest,state}=await inspect(dir);
     requirePolicy(manifest,expectedPolicyHash);
     if(expectedAttempt!==undefined&&expectedAttempt!==state.history.length)throw Error("Mission attempt changed; refresh status before recording");
-    const prior=outcome(policy,state,manifest);
+    const prior=await currentOutcome(dir,policy,state,manifest);
     if(prior.decision==="stop")return {...prior,recorded:false};
     if(state.history.length>=manifest.maxAttempts)throw Error("Mission budget exhausted; initialize a new approved mission");
     const previous=state.last?{target:state.last.input.target}:null;
@@ -80,6 +88,7 @@ export async function recordMission(dir,input,{expectedPolicyHash,expectedAttemp
     const next={schemaVersion:2,history:[...state.history,entry],last:{input,previous}};
     const response=outcome(policy,next,manifest);
     if(response.pass!==result.pass)throw Error("Mission evaluation is inconsistent");
+    if(await missionCancelled(dir))return {...cancelledOutcome(prior),recorded:false};
     await atomic(join(dir,"state.json"),next);
     return {...response,recorded:true};
   }finally{try{await lock.close();}finally{await rm(lockPath,{force:true});}}

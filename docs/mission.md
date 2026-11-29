@@ -24,3 +24,5 @@ node src/cli.js mission-step .rex/example examples/mission-observations.json
 ```
 
 This is a deliberately synthetic fixture, not a real artifact analysis. CLI and MCP transports still require separate integration testing.
+
+A `loop.cancel` marker now cooperatively stops status/continuation and direct recording, including after a passing attempt; recorded history remains unchanged. Runtime capture checks before and after execution, and failed fresh web acquisition records missing observations under the approved policy and expected-attempt guard. Cancellation does not guarantee atomicity against concurrent external filesystem changes or forcibly stop a running child process. A failed web capture response includes `captureFailed:true`; the persisted contract remains incomplete until a valid fresh measurement is recorded.

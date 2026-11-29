@@ -1,7 +1,7 @@
 import {compileGoal} from "./auto-goal.js";
 import {captureRuntime} from "./runtime.js";
 import {runtimeContract} from "./runtime-contract.js";
-import {missionCaptureContext,recordMission} from "./mission-session.js";
+import {missionCaptureContext,recordMission,missionCancelled} from "./mission-session.js";
 export function goalFromRuntime(capture){
   const contract=runtimeContract(capture);
   const scenario=contract.scenarios[0];
@@ -15,6 +15,7 @@ export async function captureMissionStep(dir,spec,{expectedPolicyHash,expectedAt
   if(typeof expectedPolicyHash!=="string"||!/^[a-f0-9]{64}$/.test(expectedPolicyHash)||!Number.isInteger(expectedAttempt)||expectedAttempt<0)throw Error("Approved policy hash and current attempt are required");
   const {policy,status:current,maxAttempts}=await missionCaptureContext(dir,{expectedPolicyHash});
   if(current.attempt!==expectedAttempt)throw Error("Mission attempt changed; refresh status before capture");
+  if(await missionCancelled(dir))throw Error("Mission cancelled by operator");
   if(current.decision==="stop")return {...current,recorded:false};
   if(current.attempt>=maxAttempts)throw Error("Mission budget exhausted before capture");
   const scenarios=policy.reference.scenarios,s=scenarios[0];
@@ -28,5 +29,6 @@ export async function captureMissionStep(dir,spec,{expectedPolicyHash,expectedAt
     seen.add(c.id);
   }
   const capture=await captureRuntime(spec),target=runtimeContract(capture);
+  if(await missionCancelled(dir))throw Error("Mission cancelled during capture; results not recorded");
   return recordMission(dir,{target},{expectedPolicyHash,expectedAttempt});
 }
