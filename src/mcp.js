@@ -3,13 +3,15 @@ import {Server} from "@modelcontextprotocol/sdk/server/index.js";
 import {StdioServerTransport} from "@modelcontextprotocol/sdk/server/stdio.js";
 import {ListToolsRequestSchema,CallToolRequestSchema} from "@modelcontextprotocol/sdk/types.js";
 import {compare,direct} from "./core.js";
+import {drift} from "./drift.js";
 import {motion,behavior,evidence,decide} from "./intelligence.js";
 import {auditResults} from "./audit.js";
-const server=new Server({name:"rex-fidelity",version:"0.2.0"},{capabilities:{tools:{}}});
+const server=new Server({name:"rex-fidelity",version:"0.2.1"},{capabilities:{tools:{}}});
 const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
 const pair=(type)=>schema({reference:type,target:type,options:opts},["reference","target"]);
 const definitions=[
+  ["rex_drift","Compare successive target captures against the same reference and identify verified corrections, regressions and obscured discrepancies.",schema({reference:object,previous:object,target:object,options:opts},["reference","previous","target"]),a=>drift(a.reference,a.previous,a.target,a.options)],
   ["rex_compare","Compare supplied structured UI snapshots.",pair(object),a=>compare(a.reference,a.target,a.options)],
   ["rex_direct","Prioritize corrections to measured discrepancies.",pair(object),a=>direct(compare(a.reference,a.target,a.options))],
   ["rex_motion","Compare measured scalar animation traces.",pair(array),a=>motion(a.reference,a.target,a.options)],

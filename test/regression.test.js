@@ -19,7 +19,7 @@ test("unchanged explicit attempts reach the stall limit",async()=>{
 });
 test("passive checks do not consume correction budget",async()=>{
   const root=await mkdtemp(join(tmpdir(),"rex-regression-"));
-  try{const dir=join(root,"session");await initialize(dir,reference);await evaluate(dir,target);assert.equal((await evaluate(dir,target)).iteration,1);}
+  try{const dir=join(root,"session");await initialize(dir,reference);await evaluate(dir,target);assert.equal((await evaluate(dir,target,{recordAttempt:false})).iteration,1);}
   finally{await rm(root,{recursive:true,force:true});}
 });
 test("inconsistent history cannot report completion",async()=>{
@@ -28,7 +28,7 @@ test("inconsistent history cannot report completion",async()=>{
     const dir=join(root,"session");await initialize(dir,reference);await evaluate(dir,target);
     const file=join(dir,"history.json"),history=JSON.parse(await readFile(file,"utf8"));
     history[0].pass=true;history[0].remaining=0;await writeFile(file,JSON.stringify(history));
-    await assert.rejects(evaluate(dir,target),/history disagrees/);
+    await assert.rejects(evaluate(dir,target),/Recorded evidence does not match/);
   }finally{await rm(root,{recursive:true,force:true});}
 });
 test("deep evidence chain is processed without recursive stack overflow",()=>{

@@ -9,7 +9,7 @@ try {
   // Prevent an unbounded Stop-hook loop.
   if(!event.stop_hook_active&&process.env.REX_SESSION&&process.env.REX_TARGET_SNAPSHOT){
     const target=JSON.parse(await readFile(process.env.REX_TARGET_SNAPSHOT,"utf8"));
-    const result=await evaluate(process.env.REX_SESSION,target);
+    const result=await evaluate(process.env.REX_SESSION,target,{recordAttempt:false});
     if(["correct","collect_evidence"].includes(result.decision.action)){
       console.log(JSON.stringify({decision:"block",reason:"REX: last supplied snapshot has "+result.differences.length+" discrepancies. Recapture after correction; respect permissions and budgets. "+JSON.stringify(result.tasks.slice(0,3))}));
     }else if(result.decision.action==="stop"){

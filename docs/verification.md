@@ -1,6 +1,8 @@
 # Verification
 
-The 34 existing synchronous logic tests passed again against the updated code in an isolated JavaScript runtime. Eight session and regression tests also passed in Node.js 22.16.0, including a 15,000-node evidence graph, extreme motion values, baseline integrity, stale history and explicit retry limits. The full Node test suite, browser/PNG, MCP and macOS/Ghidra integrations still need actual execution. No public benchmark or comparison against another tool has been established.
+The pure engines and filesystem session were exercised in Node.js 22.16.0: 56 tests passed, including the 15,000-node evidence graph, extreme motion values, baseline integrity, concurrent evaluation lock, retry limits and seven Drift Ledger regressions. This local run used the core modules and unit tests, not the full repository environment. Browser/PNG, MCP transport, macOS and Ghidra integrations require actual runtime validation. No public benchmark has been established.
+
+Run the full suite with:
 
 ```sh
 npm install
@@ -9,8 +11,4 @@ npx playwright install chromium
 REX_WEB_TEST=1 npm test
 ```
 
-The browser test starts a local ephemeral server and captures a two-state test fixture. It is opt-in. Native macOS and Ghidra validation require their respective environments.
-
-Architecture importer: `node src/architecture-cli.js exported.json`. See [Ghidra integration](../integrations/ghidra/README.md). This report describes static observed call relationships only.
-
-Do not interpret a passing comparison as proof of complete equivalence. The current audit combines caller-provided reports and does not authenticate their provenance. Full automatic exploration, native visual/motion capture, tool-driven code correction and validated hook enforcement remain development work.
+The browser test starts a local ephemeral server. The macOS and Ghidra adapters require their respective environments. A passing comparison applies only to measured observations. The multi-modal audit still trusts caller-supplied reports. Drift Ledger does not capture or edit applications itself.
