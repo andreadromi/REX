@@ -36,3 +36,5 @@ Deep Intelligence evidence fusion: ten synchronous cases passed in isolated Java
 Mission planner: seven new synchronous cross-component tests passed in isolated JavaScript; filesystem session tests committed, Node execution pending.
 
 Mission workflow: 17/17 passed in Node.js 22.16.0 against actual filesystem state, including integrity of the previous target, canonical object-key stall detection and initial task output. Scope: mission modules and their dependencies only; no MCP transport or real app test claimed.
+
+Runtime fixture capture: 6/6 tests passed in Node.js 22.16.0 on Linux; actual child processes and output were tested, not mocked. CLI integration, macOS runtime, untrusted-code sandboxing and dynamic instrumentation are not validated or implemented.

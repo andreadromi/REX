@@ -112,3 +112,7 @@ The core CLI uses Node.js built-ins; install only the MCP SDK using `npm install
 ## Persistent mission
 
 Use `mission-init`, `mission-step` and `mission-status` to keep an approved reference contract, optional evidence requirements and finite exploration scope fixed across attempts. See [mission workflow](docs/mission.md). The MCP planning tool is stateless and does not perform file writes or agent actions.
+
+## Runtime Intelligence — trusted fixtures
+
+`capture-runtime` records actual output bytes and exit status for explicitly approved trusted local programs, with a fixed executable digest and bounded direct-process execution. Output feeds the IO comparator and Reference Contract. It is not a sandbox or an agent-exposed execution tool. See [runtime setup](docs/runtime.md).
