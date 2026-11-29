@@ -56,7 +56,7 @@ Other commands: `pixels` compares two PNGs; `motion` compares arrays of {t,value
 
 ## Agent integration
 
-Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides eighteen local tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
+Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides nineteen local tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
 
 ## Development priorities
 
@@ -116,3 +116,5 @@ Use `mission-init`, `mission-step` and `mission-status` to keep an approved refe
 ## Runtime Intelligence — trusted fixtures
 
 `capture-runtime` records actual output bytes and exit status for explicitly approved trusted local programs, with a fixed executable digest and bounded direct-process execution. Output feeds the IO comparator and Reference Contract. It is not a sandbox or an agent-exposed execution tool. See [runtime setup](docs/runtime.md).
+
+`runtime-contract` converts captured fixture results to a Reference Contract with platform, architecture and environment included in compared inputs. An end-to-end test exercises actual runtime capture, mission persistence, correction and regression detection.

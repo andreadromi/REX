@@ -13,6 +13,7 @@ import {providers} from "./providers.js";
 import {inspectArtifact} from "./artifact.js";
 import {ioParity} from "./io-parity.js";
 import {captureRuntime} from "./runtime.js";
+import {runtimeContract} from "./runtime-contract.js";
 import {remoteHealth,remoteGhidra} from "./remote.js";
 import {explorationPlan} from "./explorer.js";
 import {exploreWeb} from "./web-explorer.js";
@@ -27,6 +28,7 @@ const help=`REX — agent-native fidelity layer
   session-check <session-dir> <target.json>
   capture-web <spec.json> <output-dir>
   capture-runtime <approved-spec.json>
+  runtime-contract <capture.json>
   pixels <reference.png> <target.png>
   motion|behavior <reference.json> <target.json>
   evidence <records.json>
@@ -54,7 +56,7 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
@@ -63,6 +65,7 @@ try{
       case "drift":result=drift(await load(a),await load(b),await load(args[2]));break;
       case "session-init":result=await initialize(a,await load(b));break;
       case "session-check":result=await evaluate(a,await load(b),{recordAttempt:true});break;
+      case "runtime-contract":result=runtimeContract(await load(a));break;
       case "capture-runtime":result=await captureRuntime(await load(a));break;
       case "capture-web":result=await captureWeb(await load(a),b);break;
       case "pixels":result=await comparePng(a,b);break;
