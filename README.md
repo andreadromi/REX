@@ -56,7 +56,7 @@ Other commands: `pixels` compares two PNGs; `motion` compares arrays of {t,value
 
 ## Agent integration
 
-Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides twelve pure tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
+Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides thirteen local tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
 
 ## Development priorities
 
@@ -92,3 +92,7 @@ The Ghidra adapter now supports digest-checked report queries, bounded function 
 ## Minimal installation and remote report mode
 
 The core CLI uses Node.js built-ins; install only the MCP SDK using `npm install --omit=optional` for the agent interface. The opt-in remote report server/client provides API-key authenticated Ghidra report retrieval without local Ghidra installation. No binaries are uploaded; no remote analyzer jobs are launched. See [remote provider setup](docs/remote.md). No hosted endpoint is deployed.
+
+## Autonomous Explorer (planner)
+
+`rex_explore` and `node src/cli.js explore examples/exploration.json` compute a bounded exploration frontier and replay paths from observed state transitions. Actual automatic application discovery is not yet implemented. See [exploration model](docs/explorer.md).

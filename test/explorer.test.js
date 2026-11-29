@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {explorationPlan} from "../src/explorer.js";
+const model={"schemaVersion":1,"start":"home","states":[{"id":"home","actions":[{"id":"settings","approved":true},{"id":"purchase","approved":false}]},{"id":"settings","actions":[{"id":"back","approved":true},{"id":"advanced","approved":true}]}],"transitions":[{"from":"home","action":"settings","to":"settings","status":"observed"},{"from":"settings","action":"back","to":"home","status":"observed"}]};
+test("shortest replay to unexplored action",()=>assert.ok((()=>{const p=explorationPlan(model);return p.next[0].action==="advanced"&&p.next[0].replay.length===1})()));
+test("unapproved actions excluded",()=>assert.ok((()=>explorationPlan(model).blocked.some(t=>t.action==="purchase")&&!explorationPlan(model).next.some(t=>t.action==="purchase"))()));
+test("depth limit respected",()=>assert.ok((()=>explorationPlan(model,{maxDepth:1}).next.length===0&&explorationPlan(model,{maxDepth:1}).deferred.length===1)()));
+test("unknown observation remains unresolved",()=>assert.ok((()=>explorationPlan({...model,transitions:[...model.transitions,{from:"settings",action:"advanced",status:"unknown"}]}).next[0].reason==="retry_unknown_observation")()));
+test("duplicate observation rejected",()=>assert.ok((()=>{try{explorationPlan({...model,transitions:[...model.transitions,model.transitions[0]]});return false}catch{return true}})()));
+test("invalid destination rejected",()=>assert.ok((()=>{try{explorationPlan({...model,transitions:[{...model.transitions[0],to:"ghost"}]});return false}catch{return true}})()));
+test("empty scope cannot certify",()=>assert.ok((()=>!explorationPlan({schemaVersion:1,start:"home",states:[{id:"home",actions:[]}],transitions:[]}).completeWithinApprovedModel)()));
+test("fully observed model completes",()=>assert.ok((()=>explorationPlan({...model,states:model.states.map(s=>({...s,actions:s.actions.filter(a=>a.approved)})),transitions:[...model.transitions,{from:"settings",action:"advanced",to:"settings",status:"observed"}]}).completeWithinApprovedModel)()));
+test("unapproved route cannot make state reachable",()=>assert.ok((()=>{const m=JSON.parse(JSON.stringify(model));m.states[0].actions[0].approved=false;return explorationPlan(m).unreachable.includes("settings")})()));
+test("blocked observation not retried automatically",()=>assert.ok((()=>explorationPlan({...model,transitions:[...model.transitions,{from:"settings",action:"advanced",status:"blocked"}]}).next.length===0)()));

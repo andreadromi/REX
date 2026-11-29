@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "start": "home",
+  "states": [
+    {
+      "id": "home",
+      "actions": [
+        {
+          "id": "settings",
+          "approved": true
+        },
+        {
+          "id": "purchase",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "actions": [
+        {
+          "id": "back",
+          "approved": true
+        },
+        {
+          "id": "advanced",
+          "approved": true
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from": "home",
+      "action": "settings",
+      "to": "settings",
+      "status": "observed"
+    },
+    {
+      "from": "settings",
+      "action": "back",
+      "to": "home",
+      "status": "observed"
+    }
+  ]
+}
