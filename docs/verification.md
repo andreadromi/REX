@@ -114,3 +114,5 @@ Windows window bridge: 13/13 selected native window tests passed in Node.js 22.1
 Windows file bridge: 16/16 selected native window tests passed in Node 22.16.0 (3 additional file bridge cases). Real temporary file reads, mock PNG decoding, approval and dimensions checked. Live UIA, pngjs and CLI remain unvalidated. Source/test blobs checked before commit.
 
 Project installer: 11/11 selected setup/installer tests passed in Node.js 22.16.0, six new cases covering all three project layouts, read-only preview, conflicts, symlink ancestors, invalid input and repeat installation. No actual Claude Code, Cursor, Codex or MCP SDK available. CLI wiring not executed. Filesystem tests use isolated temporary projects; no changes to user machine configuration.
+
+MCP probe: combined setup/install/probe suite 15 passed, 0 failed, 1 skipped in Node.js 22.16.0. Four new tests use real subprocesses implementing a synthetic server; negative comparison, absent tools, malformed output, premature exit and timeout are checked. The opt-in real MCP handshake was skipped; SDK unavailable. CLI wiring not run.
