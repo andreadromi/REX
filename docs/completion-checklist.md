@@ -97,3 +97,7 @@ The production catalog is now importable separately from the SDK transport. All 
 ### MCP transport probe regression coverage
 
 The stdio acceptance probe now checks eight stages, including missing and extra argument rejection, unknown-tool rejection and recovery with a subsequent valid call. It refuses non-boolean error flags and unrelated tool errors. Node 22.16.0/Linux targeted synthetic-server suite: six passed, zero failed, one skipped (official SDK integration). The full suite has not been rerun for these changes. Official SDK availability and actual agent-client acceptance remain open; no release gate is closed by these synthetic tests.
+
+### Operator acceptance and release hygiene
+
+See [final acceptance](final-acceptance.md) for the operator-run test sequence and evidence checklist. A root package-lock.json was not present at review; generate and audit a lockfile in a trusted network-enabled environment before release. The conventional root LICENSE, SECURITY.md and CONTRIBUTING.md files were not found at review; confirm license choice, dependency notices, vulnerability reporting and contribution policy before any public release. No license is selected and no public release is authorized by this checklist. End-to-end benchmark results and external acceptance remain outstanding.

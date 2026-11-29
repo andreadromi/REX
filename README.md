@@ -23,7 +23,7 @@ Development prototype **0.5.0**. Private repository; public release and license 
 | Multi-modal audit | Requires all chosen reports; missing modalities fail |
 | Agent integrations | MCP server, skill and opt-in client examples |
 
-The core does not automatically decompile binaries, discover all states, infer complete architecture, capture native animation traces automatically, or repair code itself. Capture adapters and MCP are not yet end-to-end tested. An observed match is not a guarantee of complete equivalence.
+REX provides opt-in wrappers for installed Ghidra, JADX and ILSpy engines; live engine acceptance is pending. It does not discover all states, infer complete architecture, capture native animation traces automatically, or repair code itself. Capture adapters and MCP are not yet end-to-end tested. An observed match is not a guarantee of complete equivalence.
 
 ## Quick start
 
@@ -56,7 +56,9 @@ Other commands: `pixels` compares two PNGs; `motion` compares arrays of {t,value
 
 ## Agent integration
 
-Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides nineteen local tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
+Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides 26 default tools over stdio, with three additional persistent mission tools and two additional remote tools when explicitly configured. Catalog/dispatch tests pass; actual SDK transport and client acceptance remain open. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
+
+For the current release gates and recorded evidence, see the [completion checklist](docs/completion-checklist.md). For reproducible operator acceptance, see [final acceptance](docs/final-acceptance.md).
 
 ## Development priorities
 
