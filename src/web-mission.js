@@ -27,9 +27,12 @@ export function webMissionPlan(plan){
   if(plan.excludeMotion===true?plan.motionSelector!==undefined:!selector(plan.motionSelector)||plan.excludeMotion!==undefined&&plan.excludeMotion!==false)throw Error("Select one motion or explicitly exclude motion");
   return {schemaVersion:1,approved:true,referenceUrl,targetUrl,actions,probes,maxAttempts,maxDepth,...(plan.elements===undefined?{}:{elements:plan.elements}),...(plan.excludeMotion===true?{excludeMotion:true}:{motionSelector:plan.motionSelector})};
 }
-async function capture(plan,url,options){
+async function capture(plan,url,options,{target=false}={}){
   const additionalScenarios=[];
-  if(plan.motionSelector)additionalScenarios.push((await captureMotion({approved:true,url,selector:plan.motionSelector},options)).scenario);
+  if(plan.motionSelector){
+    try{additionalScenarios.push((await captureMotion({approved:true,url,selector:plan.motionSelector},options)).scenario);}
+    catch(error){if(!target)throw error;additionalScenarios.push({id:"motion",kind:"animation",observations:{}});}
+  }
   return captureExploration({approved:true,url,actions:plan.actions,probes:plan.probes,elements:plan.elements,maxAttempts:plan.maxAttempts,maxDepth:plan.maxDepth,excludedKinds:plan.excludeMotion?["animation"]:[],additionalScenarios},options);
 }
 export async function draftWebMission(plan,options){
@@ -46,7 +49,7 @@ export async function captureWebMissionStep(dir,{expectedPolicyHash,expectedAtte
   if(status.attempt>=maxAttempts)throw Error("Mission budget exhausted before capture");
   if(!policy.webCapture||policy.evidence!==undefined||policy.exploration!==undefined)throw Error("Web capture-only mission required");
   const plan=webMissionPlan(policy.webCapture);
-  const result=await capture(plan,plan.targetUrl,options);
+  const result=await capture(plan,plan.targetUrl,options,{target:true});
   if(await cancelled(dir))throw Error("Mission cancelled during capture; results not recorded");
   // Always record measured discrepancies, even if the target cannot define a complete reference.
   return recordMission(dir,{target:result.target},{expectedPolicyHash,expectedAttempt});
