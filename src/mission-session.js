@@ -56,6 +56,12 @@ export async function missionStatus(dir,{expectedPolicyHash}={}){
   requirePolicy(manifest,expectedPolicyHash);
   return outcome(policy,state,manifest);
 }
+// Local capture preflight; callers must still use the locked record operation.
+export async function missionCaptureContext(dir,{expectedPolicyHash}={}){
+  const {policy,state,manifest}=await inspect(dir);
+  requirePolicy(manifest,expectedPolicyHash);
+  return {policy,status:outcome(policy,state,manifest),maxAttempts:manifest.maxAttempts};
+}
 export async function recordMission(dir,input,{expectedPolicyHash,expectedAttempt}={}){
   if(expectedAttempt!==undefined&&(!Number.isInteger(expectedAttempt)||expectedAttempt<0))throw TypeError("Invalid expected attempt");
   const lockPath=join(dir,".mission.lock");
