@@ -56,3 +56,5 @@ Native/remote combined suite: 13/13 passed on Node.js 22 Linux, including actual
 Native, remote and setup combined suite: 18/18 passed in Node.js 22.16.0 on Linux. Setup tests exercise file generation and dependency resolution without touching user client configs. This is a selected suite, not a full repository or MCP handshake run.
 
 Package inventory: 6/6 Node.js 22.16.0 tests passed, including independently generated ZIP and synthetic ASAR fixtures. Real APK and Electron-produced ASAR, CLI and client integration not validated.
+
+AutoGoal and adaptive continuation: 9/9 focused tests passed in Node.js 22.16.0, including actual persistent mission state and incomplete-stop behavior. CLI/MCP wiring and real client restart not verified in this run.

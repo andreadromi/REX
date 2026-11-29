@@ -1,6 +1,7 @@
 import {isAbsolute} from "node:path";
 import {realpath} from "node:fs/promises";
 import {missionStatus,recordMission} from "./mission-session.js";
+import {nextIteration} from "./loop.js";
 
 // Only a trusted operator may select a mission and enable writes at startup.
 export async function missionTools(env=process.env){
@@ -14,6 +15,7 @@ export async function missionTools(env=process.env){
   const tools=[
     ["rex_mission_status","Read the operator-selected persistent mission and its next evidence tasks.",schema({},[]),async args=>{validArgs(args,[]);return missionStatus(dir,{expectedPolicyHash});}]
   ];
+  tools.push(["rex_next_iteration","Generate a continuation or incomplete-stop directive from the selected mission's latest persisted observations.",schema({},[]),async args=>{validArgs(args,[]);return nextIteration(dir,{expectedPolicyHash});}]);
   if(mode==="write")tools.push(["rex_mission_record","Record supplied observations in the operator-approved mission; use its current attempt number. Does not execute or capture software.",schema({input:{type:"object"},expectedAttempt:{type:"integer",minimum:0}},["input","expectedAttempt"]),async args=>{
     validArgs(args,["input","expectedAttempt"]);
     if(!Number.isInteger(args.expectedAttempt)||args.expectedAttempt<0||!args.input||typeof args.input!=="object"||Array.isArray(args.input))throw Error("Observations and expected attempt are required");

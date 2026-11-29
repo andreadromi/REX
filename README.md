@@ -140,3 +140,7 @@ The opt-in remote native provider now performs actual bounded static parsing of 
 ## Package intelligence
 
 `inspect-package` inventories Electron ASAR and ZIP/APK containers without extraction. See [scope and testing](docs/packages.md). Full Electron and Android decompilation remains unimplemented.
+
+## AutoGoal — adaptive completion
+
+`compile-goal` generates target-dependent completion criteria and a mission draft from a reference inventory. `next-iteration` generates a fresh directive from persisted observations. Completion is measured, not a textual promise. See [AutoGoal](docs/auto-goal.md).

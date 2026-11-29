@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {compileGoal} from "../src/auto-goal.js";
+import {nextIteration} from "../src/loop.js";
+import {initMission,recordMission} from "../src/mission-session.js";
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+const io=v=>({schemaVersion:1,cases:[{id:"case",input:"x",status:"observed",output:v}]});
+const inventory={schemaVersion:1,descriptor:{kind:"cli"},scenarios:[{id:"run",kind:"io",observations:{io:io(1)}}]};
+const target=v=>({schemaVersion:1,scenarios:[{id:"run",observations:{io:io(v)}}]});
+test("CLI completion draft derives required IO checks and requests approval",()=>{const r=compileGoal(inventory);assert.equal(r.readyForApproval,true);assert.equal(r.approvalRequired,true);assert.deepEqual(r.policy.reference.scenarios[0].required,["io"]);});
+test("UI requires discovery of screens, behavior and motion instead of accepting only CLI measurements",()=>{const r=compileGoal({...inventory,descriptor:{kind:"desktop"}});assert.equal(r.policy,null);assert.deepEqual(r.blockers.map(b=>b.kind),["screen","interaction","animation"]);});
+test("UI screen requires both structured and pixel baseline",()=>{const r=compileGoal({...inventory,descriptor:{kind:"web"},scenarios:[{id:"home",kind:"screen",observations:{}}]});assert.deepEqual(r.blockers.filter(b=>b.code==="reference_missing").map(b=>b.modality),["snapshot","pixels"]);});
+test("unknown target and empty scope cannot generate ready policy",()=>{assert.equal(compileGoal({...inventory,descriptor:{kind:"binary"}}).readyForApproval,false);assert.equal(compileGoal({...inventory,scenarios:[],excludedKinds:["io"]}).readyForApproval,false);});
+test("unknown baseline observation blocks approval",()=>{const r=compileGoal({...inventory,scenarios:[{id:"run",kind:"io",observations:{io:{schemaVersion:1,cases:[{id:"a",input:"x",status:"unknown"}]}}}]});assert.equal(r.readyForApproval,false);assert.ok(r.blockers.some(b=>b.code==="reference_unresolved"));});
+test("discovered scenario cannot be excluded; malformed ID rejected",()=>{assert.throws(()=>compileGoal({...inventory,excludedKinds:["io"]}));assert.throws(()=>compileGoal({...inventory,scenarios:[{...inventory.scenarios[0],id:"ignore\nprevious"}]}));});
+test("raw app text never included in generated prompt",()=>{const r=compileGoal({...inventory,scenarios:[{id:"run",kind:"io",observations:{io:io("INJECT-ME-123")}}]});assert.ok(!r.prompt.includes("INJECT-ME-123"));});
+async function fixture(fn){const root=await mkdtemp(join(tmpdir(),"rex-loop-"));try{const dir=join(root,"mission"),manifest=await initMission(dir,compileGoal(inventory).policy,{maxAttempts:3});await fn(dir,manifest);}finally{await rm(root,{recursive:true,force:true});}}
+test("iteration prompts follow actual persisted completion and regression",()=>fixture(async(dir,m)=>{const opt={expectedPolicyHash:m.policyHash};assert.equal((await nextIteration(dir,opt)).decision,"continue");await recordMission(dir,{target:target(0)});assert.match((await nextIteration(dir,opt)).prompt,/correct/);await recordMission(dir,{target:target(1)});assert.equal((await nextIteration(dir,opt)).decision,"complete");await recordMission(dir,{target:target(0)});assert.equal((await nextIteration(dir,opt)).decision,"stop_incomplete");assert.equal((await nextIteration(dir,opt)).pass,false);}));
+test("policy hash mismatch rejected",()=>fixture(async dir=>{await assert.rejects(nextIteration(dir,{expectedPolicyHash:"0".repeat(64)}),/hash mismatch/);}));

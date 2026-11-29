@@ -10,7 +10,7 @@ async function fixture(fn){const root=await mkdtemp(join(tmpdir(),"rex-mission-t
 const bind=async env=>Object.fromEntries((await missionTools(env)).map(([name,,,handler])=>[name,handler]));
 test("no persistent mission tools without operator configuration",async()=>{assert.deepEqual(await missionTools({}),[]);await assert.rejects(missionTools({REX_MISSION_MODE:"write"}));});
 test("read-only is default and arbitrary paths are rejected",()=>fixture(async(dir,env)=>{
- const t=await bind(env);assert.deepEqual(Object.keys(t),["rex_mission_status"]);assert.equal((await t.rex_mission_status({})).attempt,0);await assert.rejects(t.rex_mission_status({dir:"/tmp"}),/Unexpected/);
+ const t=await bind(env);assert.deepEqual(Object.keys(t),["rex_mission_status","rex_next_iteration"]);assert.equal((await t.rex_mission_status({})).attempt,0);await assert.rejects(t.rex_mission_status({dir:"/tmp"}),/Unexpected/);
 }));
 test("write mode resumes mission with optimistic attempt check",()=>fixture(async(dir,env)=>{
  const t=await bind({...env,REX_MISSION_MODE:"write"});assert.equal((await t.rex_mission_record({input:{target:target(0)},expectedAttempt:0})).decision,"correct");

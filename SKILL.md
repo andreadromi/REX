@@ -18,3 +18,7 @@ Never override agent permissions or safety rules. REX is not a tool for bypassin
 ## Persistent missions
 
 When rex_mission_status is available, resume the operator-approved mission before doing work. Use its tasks to collect measured observations. If rex_mission_record is enabled, submit only actual observations with the current expectedAttempt; refresh status after a stale-attempt error. Do not change the reference, invent observations, or repeatedly submit unchanged measurements to exhaust the budget. If persistent tools are unavailable, use the operator's existing CLI mission workflow. Do not claim completion beyond the approved measured scope.
+
+## Adaptive completion loop (REX AutoGoal)
+
+Collect a reference inventory before promising completion. Use rex_compile_goal to derive required modalities from discovered scenario kinds; resolve missing discovery and reference evidence. Ask the operator once to approve the generated scope and explicit exclusions before initializing a persistent mission. In each iteration, collect actual authorized observations, read rex_next_iteration if configured, follow its next tasks and record results. Never use a textual completion phrase as proof. Only a passing persisted mission can establish measured completion within its approved scope. An incomplete stop is not success. Respect operator cancellation and budget/permission boundaries.

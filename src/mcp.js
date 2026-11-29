@@ -15,6 +15,7 @@ import {correctionPlan} from "./correction.js";
 import {designProfile,designDiff} from "./design.js";
 import {fuseEvidence} from "./fusion.js";
 import {missionPlan} from "./mission.js";
+import {compileGoal} from "./auto-goal.js";
 import {missionTools} from "./mission-tools.js";
 import {runtimeContract} from "./runtime-contract.js";
 import {remoteGhidra,remoteConfig,remoteNative} from "./remote.js";
@@ -24,6 +25,7 @@ const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
 const pair=(type)=>schema({reference:type,target:type,options:opts},["reference","target"]);
 const definitions=[
+  ["rex_compile_goal","Draft target-specific completion criteria from supplied reference inventory; missing required measurements block readiness and operator approval is required.",schema({inventory:object},["inventory"]),a=>compileGoal(a.inventory)],
   ["rex_runtime_contract","Convert supplied runtime capture to an IO reference contract, without executing programs.",schema({capture:object,options:opts},["capture"]),a=>runtimeContract(a.capture,a.options)],
   ["rex_mission_plan","Combine approved reference-contract, evidence and exploration requirements. Plans only; persistent sessions use local CLI.",schema({policy:object,input:object,previous:{type:["object","null"]}},["policy","input"]),a=>missionPlan(a.policy,a.input,a.previous)],
   ["rex_fuse","Group supplied artifact-scoped evidence, retain conflicting observations and prioritize unresolved claims.",schema({document:object},["document"]),a=>fuseEvidence(a.document)],
