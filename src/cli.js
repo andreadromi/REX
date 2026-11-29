@@ -19,6 +19,8 @@ import {inspectPackage} from "./packages.js";
 import {doctor,prepareAgent} from "./setup.js";
 import {compileGoal} from "./auto-goal.js";
 import {screenBundle} from "./screen-goal.js";
+import {nativeWindowBundle} from "./native-window.js";
+import {decodePixels} from "./pixel-codec.js";
 import {explorationGoal} from "./exploration-goal.js";
 import {captureExploration} from "./exploration-capture.js";
 import {draftWebMission,captureWebMissionStep} from "./web-mission.js";
@@ -54,6 +56,7 @@ const help=`REX — agent-native fidelity layer
   fuse <observations.json>
   compile-goal <reference-inventory.json>
   screen-bundle <screen-bundle.json>
+  native-window-bundle <native-measurements.json>
   exploration-goal <screen-bundle.json> <exploration-report.json>
   propose-exploration <elements.json>
   discover-web <approved-local-spec.json>
@@ -92,7 +95,7 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={"draft-web-mission":1,"capture-web-mission-step":3,"motion-profile":2,"capture-motion":1,"capture-exploration":1,"propose-exploration":1,"discover-web":1,"exploration-goal":2,"screen-bundle":1,"capture-goal":1,"capture-mission-step":4,"compile-goal":1,"next-iteration":1,"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={"native-window-bundle":1,"draft-web-mission":1,"capture-web-mission-step":3,"motion-profile":2,"capture-motion":1,"capture-exploration":1,"propose-exploration":1,"discover-web":1,"exploration-goal":2,"screen-bundle":1,"capture-goal":1,"capture-mission-step":4,"compile-goal":1,"next-iteration":1,"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
@@ -126,6 +129,7 @@ try{
       case "propose-exploration":result=proposeExploration(await load(a));break;
       case "discover-web":result=await discoverLocalWeb(await load(a));break;
       case "exploration-goal":result=explorationGoal(await load(a),await load(b));break;
+      case "native-window-bundle":{const input=await load(a);result=nativeWindowBundle({...input,image:decodePixels(input.image)});break;}
       case "screen-bundle":result=screenBundle(await load(a));break;
       case "compile-goal":result=compileGoal(await load(a));break;
       case "next-iteration":result=await nextIteration(a);break;

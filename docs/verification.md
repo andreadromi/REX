@@ -82,3 +82,5 @@ Motion timeout and live fixture: selected Node.js 22.16.0 suite reports 90 passe
 Persistent web capture missions: 95 passed, 0 failed, 1 skipped in a selected local Node.js 22.16.0 suite (96 tests). Five new tests exercise approved target pinning, fresh capture/record, failure -> passing correction -> regression, missing state, cancellation, stale attempt and budget with a simulated browser and decoder. Actual browser, optional combined motion path, CLI wiring and MCP client integration remain unvalidated.
 
 Combined web mission motion guard: 96 passed, 0 failed, 1 skipped in selected local Node.js 22.16.0 tests. Both missing and changed target motion fail the gate; matching simulated motion and screens pass. Live browser and agent transport remain untested.
+
+Native window bridge: 5/5 focused tests passed in Node.js 22.16.0 on Linux, including Retina point/pixel pairing, missing categories, ambiguous windows, geometry changes and pixel discrepancies. The two tested source blobs were checked against the staged tree. Swift helper changes and CLI wiring remain untested on macOS; no live native capture claimed.

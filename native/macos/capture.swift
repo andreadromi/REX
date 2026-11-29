@@ -46,7 +46,7 @@ func visit(_ e: AXUIElement, _ path: String, _ depth: Int) {
     for (i,child) in children.enumerated() { visit(child,path+"/"+String(i),depth+1) }
 }
 visit(window,"window",0)
-let result: [String:Any] = ["schemaVersion":1,"unit":"pt","states":[["id":"window","viewport":["width":dimensions.width,"height":dimensions.height],"elements":elements,"checks":[:] as [String:Any]]]]
+let result: [String:Any] = ["schemaVersion":1,"unit":"pt","capture":["pid":pid,"bounds":["x":origin.x,"y":origin.y,"width":dimensions.width,"height":dimensions.height]],"states":[["id":"window","viewport":["width":dimensions.width,"height":dimensions.height],"elements":elements,"checks":[:] as [String:Any]]]]
 do {
     let data = try JSONSerialization.data(withJSONObject:result,options:[.prettyPrinted,.sortedKeys])
     FileHandle.standardOutput.write(data); print("")

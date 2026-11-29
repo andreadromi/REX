@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {nativeWindowBundle} from "../src/native-window.js";
+import {verifyContract} from "../src/contract.js";
+const bounds={x:20,y:30,width:2,height:2};
+const ax={schemaVersion:1,unit:"pt",capture:{pid:7,bounds},states:[{id:"window",viewport:{width:2,height:2},elements:[{id:"window",role:"AXWindow",bounds:{x:0,y:0,width:2,height:2},style:{}}]}]};
+const inventory={pid:7,windows:[{id:9,bounds}]};
+const fixture={pid:7,windowId:9,ax,before:inventory,after:inventory,image:{width:4,height:4,data:new Uint8Array(64)},excludedKinds:["interaction","animation"]};
+test("Retina pixels and point geometry are paired without rescaling",()=>{const r=nativeWindowBundle(fixture);assert.equal(r.capture.scale,2);assert.equal(r.goal.readyForApproval,true);assert.equal(r.goal.approvalRequired,true);assert.equal(r.bundle.snapshot.unit,"pt");assert.equal(r.bundle.images[0].width,4);});
+test("unmeasured interaction and motion remain blockers by default",()=>{const r=nativeWindowBundle({...fixture,excludedKinds:[]});assert.equal(r.goal.readyForApproval,false);assert.deepEqual(r.goal.blockers.map(x=>x.kind),["interaction","animation"]);});
+test("wrong PID, wrong window and ambiguous equal-sized windows fail",()=>{assert.throws(()=>nativeWindowBundle({...fixture,pid:8}),/identity/);assert.throws(()=>nativeWindowBundle({...fixture,windowId:10}),/identity/);assert.throws(()=>nativeWindowBundle({...fixture,before:{...inventory,windows:[...inventory.windows,{id:10,bounds}]}}),/ambiguous/);});
+test("changed geometry and wrong screenshot aspect fail",()=>{assert.throws(()=>nativeWindowBundle({...fixture,after:{...inventory,windows:[{id:9,bounds:{...bounds,x:50}}]}}),/geometry/);assert.throws(()=>nativeWindowBundle({...fixture,image:{width:4,height:10,data:new Uint8Array(160)}}),/scale/);});
+test("pixel discrepancies remain visible in native completion contract",()=>{const a=nativeWindowBundle(fixture),b=nativeWindowBundle({...fixture,image:{...fixture.image,data:new Uint8Array(64).fill(255)}});assert.equal(verifyContract(a.goal.policy.reference,b.target).pass,false);assert.equal(verifyContract(a.goal.policy.reference,a.target).pass,true);});
