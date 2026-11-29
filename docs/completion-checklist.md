@@ -45,3 +45,7 @@ Actual CLI entrypoint (matching repository blob) tested via subprocess, includin
 ### Remote transport acceptance
 
 Opt-in `REX_TLS_TEST=1 node --test test/remote-tls.test.js` requires OpenSSL. Real loopback TLS with an ephemeral certificate and the report server's actual request handler was tested via the CLI, including native analysis, Ghidra report retrieval, bad keys, missing artifacts and rejection of an untrusted certificate. This is a test harness, not an external deployment or production reverse proxy. No TLS verification bypass or paid service. Private certificate material is generated temporarily and removed.
+
+### MCP dispatch checks
+
+Published top-level tool argument schemas now enforced by a shared dispatcher; nested domain validation remains in each engine. Four new focused tests and five existing mission-tool tests passed. Real SDK handshake and client integration are still open.

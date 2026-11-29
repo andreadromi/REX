@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {invokeTool,validateToolArguments} from "../src/mcp-arguments.js";
+import {ioParity} from "../src/io-parity.js";
+const schema={type:"object",additionalProperties:false,required:["reference","target"],properties:{reference:{type:"object"},target:{type:"object"},previous:{type:["object","null"]},limit:{type:"integer",minimum:1,maximum:100},sha:{type:"string",pattern:"^[a-fA-F0-9]{64}$"}}};
+const fixture=v=>({schemaVersion:1,cases:[{id:"one",input:1,status:"observed",output:v}]});
+const args={reference:fixture(1),target:fixture(1)};
+test("valid arguments and nullable optional field accepted",()=>{assert.equal(validateToolArguments(schema,args),args);assert.doesNotThrow(()=>validateToolArguments(schema,{...args,previous:null,limit:100,sha:"a".repeat(64)}));});
+test("invalid arguments rejected before the handler runs",async()=>{let calls=0;const defs=[["rex_io","test",schema,()=>{calls++;return {pass:true};}]];for(const a of [null,[],{}, {...args,target:[]},{...args,limit:0},{...args,limit:101},{...args,limit:1.2},{...args,sha:"bad"},{...args,unexpected:true},JSON.parse(JSON.stringify(args).slice(0,-1)+',"__proto__":{}}')]){const r=await invokeTool(defs,{name:"rex_io",arguments:a});assert.equal(r.isError,true);}assert.equal(calls,0);});
+test("actual IO handler returns positive and negative results through dispatcher",async()=>{const defs=[["rex_io","test",schema,a=>ioParity(a.reference,a.target)]];for(const v of [1,2]){const r=await invokeTool(defs,{name:"rex_io",arguments:{...args,target:fixture(v)}});assert.equal(JSON.parse(r.content[0].text).pass,v===1);}});
+test("unknown tools, handler failures and missing arguments produce tool errors",async()=>{const defs=[["rex_io","test",schema,()=>{throw Error("fixture failure");}]];for(const p of [{name:"unknown"},{name:"rex_io"},{name:"rex_io",arguments:args}])assert.equal((await invokeTool(defs,p)).isError,true);});

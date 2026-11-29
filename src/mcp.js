@@ -1,4 +1,5 @@
 // Stdio adapter. Remote report access is opt-in through trusted startup configuration.
+import {invokeTool} from "./mcp-arguments.js";
 import {Server} from "@modelcontextprotocol/sdk/server/index.js";
 import {StdioServerTransport} from "@modelcontextprotocol/sdk/server/stdio.js";
 import {ListToolsRequestSchema,CallToolRequestSchema} from "@modelcontextprotocol/sdk/types.js";
@@ -66,8 +67,5 @@ if(process.env.REX_REMOTE_CONFIG){
   definitions.push(["rex_remote_ghidra","Retrieve a previously staged authorized Ghidra report from the configured server by artifact digest. No upload or execution.",schema({sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},focus:{type:"string"},limit:{type:"integer",minimum:1,maximum:100}},["sha256"]),a=>remoteGhidra(config,a.sha256,{focus:a.focus,limit:a.limit})]);
 }
 server.setRequestHandler(ListToolsRequestSchema,async()=>({tools:definitions.map(([name,description,inputSchema])=>({name,description,inputSchema}))}));
-server.setRequestHandler(CallToolRequestSchema,async({params})=>{
-  try{const def=definitions.find(d=>d[0]===params.name);if(!def)throw Error("Unknown tool");const result=await def[3](params.arguments??{});return {content:[{type:"text",text:JSON.stringify(result)}]};}
-  catch(error){return {isError:true,content:[{type:"text",text:String(error.message)}]};}
-});
+server.setRequestHandler(CallToolRequestSchema,async({params})=>invokeTool(definitions,params));
 await server.connect(new StdioServerTransport());
