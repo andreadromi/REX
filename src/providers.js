@@ -6,7 +6,7 @@ export function detectTarget(input){
   if(platform!==undefined&&!["macos","windows","linux","android","ios","web","unknown"].includes(platform))throw TypeError("Invalid platform");
   if(format!==undefined&&typeof format!=="string")throw TypeError("Invalid format");
   const f=(format??"").toLowerCase(),candidates=new Set();
-  if(["elf","mach-o","pe"].includes(f))candidates.add("native");
+  if(["elf","mach-o","mach-o universal","pe"].includes(f))candidates.add("native");
   if(["dex","apk","aab"].includes(f)||platform==="android")candidates.add("android");
   if(["dotnet","managed-pe"].includes(f)||signals.includes("dotnet-metadata"))candidates.add("dotnet");
   if(signals.includes("electron-package")||signals.includes("asar"))candidates.add("electron");
@@ -22,6 +22,8 @@ export function detectTarget(input){
 export function providers(descriptor,available=[]){
   if(!Array.isArray(available)||!available.every(x=>typeof x==="string"))throw TypeError("Available provider IDs must be strings");
   const catalog=[
+    {id:"rex-pe",targets:["native"],formats:["pe"],operations:["PE32/PE32+ section metadata","CLR directory hint","artifact digest"],integration:"implemented",requires:null},
+    {id:"rex-universal",targets:["native"],formats:["mach-o universal"],operations:["universal slice validation","thin metadata and per-slice digests"],integration:"implemented",requires:null},
     {id:"rex-macho",targets:["native"],formats:["mach-o"],operations:["thin Mach-O section and selected library metadata","artifact digest"],integration:"implemented",requires:null},
     {id:"rex-elf",targets:["native"],formats:["elf"],operations:["bounded ELF section metadata","artifact digest"],integration:"implemented",requires:null},
     {id:"rex-binary",targets:["native","unknown"],operations:["header metadata"],integration:"implemented",requires:null},

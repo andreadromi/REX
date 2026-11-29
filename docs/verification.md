@@ -46,3 +46,5 @@ Persistent mission tool handlers: 31/31 combined runtime and mission tests passe
 Built-in ELF: 7/7 Node.js 22.16.0 tests passed on Linux, including an actual compiled C fixture with SHA-256 and independent readelf section-name checks. CLI routing and external LIEF integration are not validated. LIEF installation was unavailable.
 
 Built-in thin Mach-O: 5/5 Node.js tests passed, including real ARM64 and x86_64 cross-compiled Apple object files compared with LLVM section listings; no macOS execution, universal binary or full linked app validation claimed.
+
+Unified native parser: 5/5 Node.js tests passed on Linux, including real cross-compiled PE and assembled universal Mach-O fixtures compared to LLVM. No runtime or decompilation claim.

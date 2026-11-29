@@ -126,3 +126,7 @@ Use `mission-init`, `mission-step` and `mission-status` to keep an approved refe
 ## Built-in Mach-O provider
 
 `inspect-macho` reads thin Apple binary structure, segment and section metadata and selected library names without external analyzers. See [Mach-O scope and verification](docs/macho.md).
+
+## Unified native analysis
+
+`inspect-native` dispatches ELF, PE and thin/universal Mach-O from bytes. See [native structural analysis](docs/native.md). PE imports/exports, managed code and decompilation are not implemented.

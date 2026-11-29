@@ -1,0 +1,5 @@
+# Unified native structural analysis
+
+`node src/cli.js inspect-native <authorized-file>` selects ELF, thin Mach-O, PE or universal Mach-O from actual bytes, with strict file and table bounds, a 64 MiB input limit and SHA-256 of the parsed bytes. PE32/PE32+ section metadata and presence of a declared CLR directory are supported; imports, exports, CLR contents and signatures are not validated. Universal containers support bounded nonoverlapping thin slices and architecture identity checks with individual digests. Java class files sharing a magic value are not accepted as Mach-O unless the container validates. No binary execution or decompilation.
+
+Five tests passed in Node 22 on Linux, including a real cross-compiled PE executable and two Apple object files assembled into a universal container and independently checked with LLVM. Reproduce with `REX_NATIVE_TEST=1 node --test test/native.test.js` with Clang, LLD and LLVM objdump installed. CLI wiring and Windows/macOS runtime execution are not covered by these tests.

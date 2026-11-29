@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {peStructure,universalStructure,inspectNative,nativeStructure} from "../src/native.js";
+import {mkdtemp,writeFile,readFile,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+const thin=(cpu,sub)=>{const b=Buffer.alloc(32);b.writeUInt32LE(0xfeedfacf);b.writeUInt32LE(cpu,4);b.writeUInt32LE(sub,8);return b;};
+function pack(slices,{wide=false,le=false}={}){
+ const entry=wide?32:20,b=Buffer.alloc(4096*(slices.length+1)),v=new DataView(b.buffer,b.byteOffset,b.byteLength);
+ v.setUint32(0,wide?0xcafebabf:0xcafebabe,le);v.setUint32(4,slices.length,le);
+ for(let i=0;i<slices.length;i++){const s=slices[i],p=8+i*entry,o=(i+1)*4096;v.setUint32(p,s.readUInt32LE(4),le);v.setUint32(p+4,s.readUInt32LE(8),le);if(wide){v.setBigUint64(p+8,BigInt(o),le);v.setBigUint64(p+16,BigInt(s.length),le);}else{v.setUint32(p+8,o,le);v.setUint32(p+12,s.length,le);}v.setUint32(p+(wide?24:16),12,le);s.copy(b,o);}
+ return b;
+}
+function pe(wide=true){const b=Buffer.alloc(1024),p=64,o=p+24,sz=wide?240:224,q=o+sz;b.writeUInt16LE(0x5a4d);b.writeUInt32LE(p,60);b.writeUInt32LE(0x4550,p);b.writeUInt16LE(wide?0x8664:0x14c,p+4);b.writeUInt16LE(1,p+6);b.writeUInt16LE(sz,p+20);b.writeUInt16LE(wide?0x20b:0x10b,o);b.writeUInt32LE(512,o+60);b.writeUInt32LE(16,o+(wide?108:92));b.write(".text",q);b.writeUInt32LE(10,q+8);b.writeUInt32LE(512,q+16);b.writeUInt32LE(512,q+20);return b;}
+test("PE32 and PE32+ metadata",()=>{for(const w of [false,true]){const r=nativeStructure(pe(w));assert.equal(r.bits,w?64:32);assert.equal(r.sections[0].name,".text");assert.equal(r.clrDirectoryPresent,false);}});
+test("malformed PE bounds and directories rejected",()=>{let b=pe();b.writeUInt32LE(99,88+108);assert.throws(()=>peStructure(b),/directory/);b=pe();b.writeUInt32LE(1000,88+240+20);assert.throws(()=>peStructure(b),/outside/);b=pe();b.writeUInt32LE(100,88+240+20);assert.throws(()=>peStructure(b),/overlaps/);});
+test("universal 32/64-bit and swapped headers",()=>{for(const wide of [false,true])for(const le of [false,true]){const r=nativeStructure(pack([thin(0x1000007,3),thin(0x100000c,0)],{wide,le}));assert.equal(r.slices.length,2);assert.equal(r.slices[1].report.cpuType,0x100000c);}});
+test("reject malformed universal and architecture mismatches",()=>{const b=pack([thin(0x1000007,3),thin(0x100000c,0)]);b.writeUInt32BE(0,8);assert.throws(()=>universalStructure(b),/architecture mismatch/);const c=pack([thin(0x1000007,3),thin(0x100000c,0)]);c.writeUInt32BE(4096,36);assert.throws(()=>universalStructure(c),/Overlapping/);assert.throws(()=>universalStructure(Buffer.from("cafebabe000000ff","hex")),/slice table/);});
+test("real PE and universal object fixtures compared to LLVM",{skip:process.env.REX_NATIVE_TEST!=="1"},async()=>{const dir=await mkdtemp(join(tmpdir(),"rex-native-"));try{const c=join(dir,"fixture.c");await writeFile(c,"int g=7; int f(void){return g;}\n");const obj=join(dir,"win.obj"),exe=join(dir,"win.exe");execFileSync("clang",["-target","x86_64-pc-windows-msvc","-c",c,"-o",obj]);execFileSync("lld-link",["/entry:f","/subsystem:console","/nodefaultlib","/out:"+exe,obj]);const r=await inspectNative(exe),ind=execFileSync("llvm-objdump",["-h",exe],{encoding:"utf8"});for(const name of [".text",".data"]){assert.ok(r.sections.some(s=>s.name===name));assert.ok(ind.includes(name));}const objects=[];for(const arch of ["arm64","x86_64"]){const out=join(dir,arch+".o");execFileSync("clang",["-target",arch+"-apple-macos11","-c",c,"-o",out]);objects.push(await readFile(out));}const fat=join(dir,"universal"),raw=pack(objects);await writeFile(fat,raw);const u=await inspectNative(fat);assert.equal(u.artifactSha256,createHash("sha256").update(raw).digest("hex"));assert.equal(u.slices.length,2);for(let i=0;i<2;i++){assert.equal(u.slices[i].sha256,createHash("sha256").update(objects[i]).digest("hex"));assert.ok(u.slices[i].report.segments.some(s=>s.sections.some(x=>x.name==="__text")));}const listing=execFileSync("llvm-objdump",["--macho","--universal-headers",fat],{encoding:"utf8"});assert.match(listing,/arm64/i);assert.match(listing,/x86_64/i);}finally{await rm(dir,{recursive:true,force:true});}});
