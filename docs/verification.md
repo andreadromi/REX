@@ -18,3 +18,5 @@ The reference-contract and Drift Ledger branches have been reconciled. A combine
 Provider routing and IO parity: 15 new synchronous logic cases passed in an isolated JavaScript runtime. Combined contract IO, CLI and MCP integration tests remain to be executed in Node.js.
 
 Six additional signature logic tests passed in the isolated JavaScript runtime. Filesystem artifact hashing test is committed but awaits actual Node execution.
+
+Ghidra provider: eight focused importer tests passed in isolated JavaScript. Actual Ghidra exporter compilation and headless run remain pending.

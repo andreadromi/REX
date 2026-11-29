@@ -56,7 +56,7 @@ Other commands: `pixels` compares two PNGs; `motion` compares arrays of {t,value
 
 ## Agent integration
 
-Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides eleven pure tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
+Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides twelve pure tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
 
 ## Development priorities
 
@@ -84,3 +84,7 @@ The unified CLI also supports `contract reference.json target.json`; missing req
 `node src/cli.js providers examples/target-descriptor.json` returns a routing plan with explicit implemented, experimental and planned states. It does not execute or install providers. `node src/cli.js io examples/cli-reference.json examples/cli-target.json` checks supplied input/output observations; `io` is also a reference-contract modality. Supports fixtures for CLI tools, owned APIs, file compatibility and simulations. See [providers](docs/providers.md).
 
 Identify an authorized local artifact by signature and SHA-256 with `node src/cli.js artifact /path/to/file`. See [artifact identification](docs/artifact.md). No automatic execution or extraction is performed.
+
+## Ghidra provider
+
+The Ghidra adapter now supports digest-checked report queries, bounded function rankings and focused callers/callees via `rex_ghidra` or `node src/ghidra-cli.js report.json original-binary`. See [Ghidra integration](integrations/ghidra/README.md). Real Ghidra validation is pending; provider remains experimental.

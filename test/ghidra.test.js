@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {ghidraQuery} from "../src/ghidra.js";
+const sha="a".repeat(64);
+const fixture={schemaVersion:1,producer:"Ghidra RexExport",program:{name:"fixture",language:"x86:LE:64:default",format:"ELF",sha256:sha},truncated:false,functions:[{id:"a",name:"main",external:false},{id:"b",name:"helper",external:false},{id:"c",name:"library",external:true}],calls:[{from:"a",to:"b"},{from:"b",to:"c"},{from:"a",to:"b"}]};
+test("valid report and deduplicated calls",()=>{const r=ghidraQuery(fixture);assert.equal(r.coverage.calls,2);assert.equal(r.coverage.complete,false);assert.equal(r.identity,"reported_only");});
+test("expected artifact digest must match",()=>{assert.equal(ghidraQuery(fixture,{expectedSha256:sha.toUpperCase()}).identity,"matches_expected_digest");assert.throws(()=>ghidraQuery(fixture,{expectedSha256:"b".repeat(64)}),/does not match/);});
+test("bounded focused callers and callees",()=>{const r=ghidraQuery(fixture,{focus:"b",limit:1});assert.equal(r.functions.length,1);assert.equal(r.callers.items[0].id,"a");assert.equal(r.callees.items[0].id,"c");});
+test("truncation preserved",()=>assert.equal(ghidraQuery({...fixture,truncated:true}).truncated,true));
+test("missing metadata rejected",()=>assert.throws(()=>ghidraQuery({...fixture,program:null})));
+test("bad edge rejected",()=>assert.throws(()=>ghidraQuery({...fixture,calls:[{from:"a",to:"unknown"}]})));
+test("unknown focus and oversized limit rejected",()=>{assert.throws(()=>ghidraQuery(fixture,{focus:"unknown"}));assert.throws(()=>ghidraQuery(fixture,{limit:101}));});
+test("malformed function metadata rejected",()=>assert.throws(()=>ghidraQuery({...fixture,functions:[{...fixture.functions[0],external:"false"}],calls:[]})));

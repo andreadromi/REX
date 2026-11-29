@@ -23,7 +23,7 @@ export function providers(descriptor,available=[]){
   if(!Array.isArray(available)||!available.every(x=>typeof x==="string"))throw TypeError("Available provider IDs must be strings");
   const catalog=[
     {id:"rex-binary",targets:["native","unknown"],operations:["header metadata"],integration:"implemented",requires:null},
-    {id:"rex-ghidra",targets:["native"],operations:["static function inventory","call graph import"],integration:"experimental",requires:"ghidra"},
+    {id:"rex-ghidra",targets:["native"],operations:["static function inventory","digest-bound report query","bounded callers and callees"],integration:"experimental",requires:"ghidra"},
     {id:"rex-web",targets:["web","electron"],operations:["local web snapshots","controlled actions"],integration:"experimental",requires:"playwright"},
     {id:"rex-macos",targets:["macos-ui"],operations:["accessibility snapshot","selected-window screenshot"],integration:"experimental",requires:"macos"},
     {id:"rex-io",targets:["cli","api","file","game"],operations:["supplied input/output fixture comparison"],integration:"implemented",requires:null},
