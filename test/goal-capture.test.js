@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile,mkdtemp,rm} from "node:fs/promises";
+import {createHash} from "node:crypto";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {goalFromRuntime,captureGoal,captureMissionStep} from "../src/goal-capture.js";
+import {initMission,missionStatus} from "../src/mission-session.js";
+const sha=createHash("sha256").update(await readFile(process.execPath)).digest("hex");
+const spec={schemaVersion:1,approved:true,executable:process.execPath,executableSha256:sha,cases:[{id:"one",args:["-e","process.stdout.write('hello')"]}]};
+const fixture={schemaVersion:1,provenance:{executableSha256:sha,platform:"linux",arch:"x64",environment:"minimal C locale, UTC, new working directory per case"},cases:[{id:"one",input:{args:["x"]},status:"observed",output:{exitCode:0,stdoutBase64:"aGk=",stderrBase64:""}}]};
+test("capture-derived goal requires operator approval",()=>{const r=goalFromRuntime(fixture);assert.equal(r.readyForApproval,true);assert.equal(r.approvalRequired,true);assert.deepEqual(r.policy.reference.scenarios[0].required,["io"]);});
+test("unknown runtime output cannot define a ready goal",()=>{const r=goalFromRuntime({...fixture,cases:[{id:"one",input:{args:["x"]},status:"unknown"}]});assert.equal(r.readyForApproval,false);assert.equal(r.policy,null);});
+test("real trusted capture creates draft, then captures and records verified mission",{skip:!["linux","darwin"].includes(process.platform)},async()=>{const root=await mkdtemp(join(tmpdir(),"rex-goal-capture-"));try{const draft=await captureGoal(spec);assert.equal(draft.readyForApproval,true);const dir=join(root,"mission"),m=await initMission(dir,draft.policy);const r=await captureMissionStep(dir,spec,{expectedPolicyHash:m.policyHash,expectedAttempt:0});assert.equal(r.pass,true);assert.equal(r.recorded,true);assert.equal((await missionStatus(dir)).attempt,1);await assert.rejects(captureMissionStep(dir,spec,{expectedPolicyHash:m.policyHash,expectedAttempt:0}),/attempt changed/);assert.equal((await missionStatus(dir)).attempt,1);}finally{await rm(root,{recursive:true,force:true});}});
+test("capture without approved policy hash or attempt fails before execution",async()=>{await assert.rejects(captureMissionStep("/nonexistent",spec),/required/);});

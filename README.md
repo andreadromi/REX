@@ -146,3 +146,5 @@ The opt-in remote native provider now performs actual bounded static parsing of 
 `compile-goal` generates target-dependent completion criteria and a mission draft from a reference inventory. `next-iteration` generates a fresh directive from persisted observations. Completion is measured, not a textual promise. See [AutoGoal](docs/auto-goal.md).
 
 An experimental opt-in Claude Code Stop hook uses AutoGoal's persisted iteration directives, with a one-continuation-per-attempt guard. No real client handshake has been tested. See the adaptive loop setup in [AutoGoal](docs/auto-goal.md).
+
+`capture-goal` builds a CLI mission draft directly from approved runtime fixtures. `capture-mission-step` collects and records new measured IO against an approved mission. See [AutoGoal](docs/auto-goal.md).
