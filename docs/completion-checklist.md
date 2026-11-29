@@ -16,7 +16,7 @@ This checklist supersedes informal completion percentages. Do not mark a capabil
 | CLI and core workflows | Run actual CLI entrypoint, positive and negative fixture contracts, persistent mission correction/regression | Passed on Linux for scoped CLI fixture workflows |
 | Browser capture, Explorer, motion, pixels | Real browser on owned loopback fixtures, verify state replay, compare screenshots, detect intentional geometry and opacity changes, recapture and verify correction | Blocked here by browser policy; pngjs unavailable |
 | MCP | Install declared SDK, run real stdio handshake and positive/negative tool invocation | Blocked here by dependency retrieval |
-| Claude Code, Codex, Cursor | Install project configuration, connect real clients, run approved correction mission, check stop and budget behavior | Open; local CLI loop passes; no real client tests |
+| Claude Code, Codex, Cursor | Install project configuration, connect real clients, run approved correction mission, check stop and budget behavior | Project-local CLI installation and local CLI loop pass; real client tests open |
 | macOS | Build Swift helpers on macOS; measure an authorized visible fixture, match actual window and screenshot, exercise negative geometry cases | Requires macOS |
 | Windows | Execute UIA helper with approved PID/HWND, capture corresponding screenshot, verify physical pixels and controls | Requires Windows and pywinauto |
 | Ghidra | Analyze compiled fixture using actual installed headless engine, verify known call edge and selected-function pseudocode | Requires Ghidra/JDK |
@@ -49,3 +49,7 @@ Opt-in `REX_TLS_TEST=1 node --test test/remote-tls.test.js` requires OpenSSL. Re
 ### MCP dispatch checks
 
 Published top-level tool argument schemas now enforced by a shared dispatcher; nested domain validation remains in each engine. Four new focused tests and five existing mission-tool tests passed. Real SDK handshake and client integration are still open.
+
+### Installer acceptance
+
+Actual CLI doctor, read-only plan and installation commands tested in temporary projects for all three agents, using the exact repository skill, MCP entrypoint and package manifest. Verified generated file contents, absolute paths and refusal to overwrite; 12/12 focused installer/setup tests passed. MCP entrypoint syntax checked, but its SDK and actual client connection remain unavailable. This closes only the project-local configuration generation criterion.
