@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {managedEvidence} from "../src/managed-evidence.js";
+const sha="a".repeat(64),code="class A {}",digest=createHash("sha256").update(code).digest("hex"),file={path:"pkg/A.java",sha256:digest,sizeBytes:Buffer.byteLength(code),code};
+const report={schemaVersion:1,provider:"jadx",artifactSha256:sha,complete:false,files:[file]};
+const run=(r=report,requiredPaths=["pkg/A.java","pkg/B.java"])=>managedEvidence(r,{expectedSha256:sha,requiredPaths});
+test("missing required generated files remain unresolved; available ones pass",()=>{const r=run();assert.equal(r.fusion.allRequiredReported,false);assert.equal(r.fusion.unresolved.length,1);assert.equal(run(report,[file.path]).fusion.allRequiredReported,true);});
+test("artifact or included source digest mismatch fails",()=>{assert.throws(()=>run({...report,artifactSha256:"b".repeat(64)}),/digest mismatch/);assert.throws(()=>run({...report,files:[{...file,code:"class B {}"}]}),/content digest mismatch/);});
+test("duplicate or traversal paths and incorrect extension rejected",()=>{assert.throws(()=>run({...report,files:[file,file]}),/duplicate/);assert.throws(()=>run(report,["../A.java"]),/paths/);assert.throws(()=>run(report,["A.cs"]),/paths/);});
