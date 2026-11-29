@@ -1,0 +1,26 @@
+name: REX cloud acceptance
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/rex-cloud-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --include=optional --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: node --test test/web.integration.test.js test/motion-browser.test.js test/mcp-probe.test.js
+        env:
+          REX_WEB_TEST: '1'
+          REX_MOTION_BROWSER_TEST: '1'
+          REX_MCP_PROBE_TEST: '1'
