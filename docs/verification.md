@@ -92,3 +92,5 @@ Architecture map: 14/14 focused Node.js 22.16.0 tests passed (6 new and 8 existi
 ELF symbols: selected architecture/Ghidra/nm suite 17/17 passed in Node.js 22.16.0 with GNU nm 2.44 and a real compiled C fixture. Three new tests include static/dynamic symbols, digest and approval. No artifact execution, Ghidra run, full repository run or MCP handshake claimed.
 
 ELF direct dependency parser: 4/4 focused Node.js 22.16.0 tests passed, including actual compiled executable and shared library checked against readelf, removed section table and malformed synthetic ELF32 both endian fixtures. No full repository run, CLI execution or runtime dependency resolution claimed.
+
+ELF dependency evidence: selected architecture/Ghidra/nm/dependency suite passed 22/22 in Node.js 22.16.0 with real C compilation, nm and readelf; no failures or skips. Five new tests compared to the previous 17-test suite. This does not validate Ghidra execution, the full repository, CLI or MCP transport.

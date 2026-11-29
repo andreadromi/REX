@@ -22,6 +22,7 @@ export function detectTarget(input){
 export function providers(descriptor,available=[]){
   if(!Array.isArray(available)||!available.every(x=>typeof x==="string"))throw TypeError("Available provider IDs must be strings");
   const catalog=[
+    {id:"rex-elf-dependencies",targets:["native"],formats:["elf"],operations:["direct dynamic library declarations","digest-bound dependency evidence"],integration:"implemented",requires:null},
     {id:"rex-asar",targets:["electron"],operations:["bounded ASAR inventory"],integration:"experimental",requires:null},
     {id:"rex-zip",targets:["android","file"],formats:["zip","apk","aab"],operations:["ZIP inventory and Android filename hints"],integration:"experimental",requires:null},
     {id:"rex-pe",targets:["native"],formats:["pe"],operations:["PE32/PE32+ section metadata","CLR directory hint","artifact digest"],integration:"implemented",requires:null},
