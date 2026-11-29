@@ -24,6 +24,7 @@ import {inspectMacho} from "./macho.js";
 import {inspectNative} from "./native.js";
 import {inspectPackage} from "./packages.js";
 import {doctor,prepareAgent} from "./setup.js";
+import {planAgentInstall,installAgent} from "./install-agent.js";
 import {compileGoal} from "./auto-goal.js";
 import {screenBundle} from "./screen-goal.js";
 import {nativeWindowBundle} from "./native-window.js";
@@ -50,6 +51,8 @@ import {initMission,recordMission,missionStatus} from "./mission-session.js";
 const help=`REX — agent-native fidelity layer
   doctor
   prepare-agent <claude-code|codex|cursor> <new-output-dir>
+  plan-agent-install <claude-code|codex|cursor> <absolute-project>
+  install-agent <claude-code|codex|cursor> <absolute-project>
   compare|direct|gate <reference.json> <target.json>
   drift <reference.json> <previous.json> <target.json>
   session-init <session-dir> <reference.json>
@@ -114,12 +117,14 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={"windows-window-files":1,"windows-window-bundle":1,"managed-evidence":2,"managed-decompile":1,"ghidra-headless":1,"elf-dependency-graph":1,"elf-dependency-evidence":1,"elf-dependencies":1,"elf-symbols":2,"native-window-files":1,"native-window-bundle":1,"draft-web-mission":1,"capture-web-mission-step":3,"motion-profile":2,"capture-motion":1,"capture-exploration":1,"propose-exploration":1,"discover-web":1,"exploration-goal":2,"screen-bundle":1,"capture-goal":1,"capture-mission-step":4,"compile-goal":1,"next-iteration":1,"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={"plan-agent-install":2,"install-agent":2,"windows-window-files":1,"windows-window-bundle":1,"managed-evidence":2,"managed-decompile":1,"ghidra-headless":1,"elf-dependency-graph":1,"elf-dependency-evidence":1,"elf-dependencies":1,"elf-symbols":2,"native-window-files":1,"native-window-bundle":1,"draft-web-mission":1,"capture-web-mission-step":3,"motion-profile":2,"capture-motion":1,"capture-exploration":1,"propose-exploration":1,"discover-web":1,"exploration-goal":2,"screen-bundle":1,"capture-goal":1,"capture-mission-step":4,"compile-goal":1,"next-iteration":1,"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
     switch(command){
       case "doctor":result=await doctor();break;
+      case "plan-agent-install":result=await planAgentInstall(a,b);break;
+      case "install-agent":result=await installAgent(a,b);break;
       case "prepare-agent":result=await prepareAgent(a,b);break;
       case "compare":case "direct":case "gate":{const r=compare(await load(a),await load(b));result=command==="direct"?direct(r):r;break;}
       case "drift":result=drift(await load(a),await load(b),await load(args[2]));break;
