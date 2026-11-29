@@ -76,3 +76,5 @@ Visual localization: six new tests passed, bringing the selected runtime/mission
 Unified exploration capture: selected suite rerun locally on Node.js 22.16.0, 84/84 passed, no skips. Five added tests exercise actual graph/goal logic with mocked browser and PNG decode; live browser, PNG, full repository and MCP transport are not verified. Playwright, pngjs and SDK were unavailable in the selected local workspace.
 
 Multichannel motion: 89/89 selected tests passed in Node.js 22.16.0, including five new motion tests with mocked DOM/browser and actual contract/AutoGoal evaluation. Live browser acquisition and MCP transport are not verified. CLI/MCP wiring was not exercised by this selected suite.
+
+Motion timeout and live fixture: selected Node.js 22.16.0 suite reports 90 passed, 0 failed, 1 skipped (the real browser fixture). Actual Playwright import failed with ERR_MODULE_NOT_FOUND. Mock timeout and resource cleanup tested.

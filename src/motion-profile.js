@@ -37,8 +37,9 @@ export async function sampleAnimation(selector){
   }
   return {schemaVersion:1,method:"seek-computed",durationMs:duration,frames};
 }
-export async function captureMotion(spec,{chromium:suppliedChromium}={}){
+export async function captureMotion(spec,{chromium:suppliedChromium,timeoutMs=5000}={}){
   if(spec?.approved!==true||typeof spec.selector!=="string"||!spec.selector.length||spec.selector.length>500)throw Error("Explicit approval and animation selector required");
+  if(!Number.isInteger(timeoutMs)||timeoutMs<100||timeoutMs>10000)throw Error("Invalid motion evaluation timeout");
   const url=new URL(spec.url);
   if(url.protocol!=="http:"||url.hostname!=="127.0.0.1"||url.username||url.password||url.hash)throw Error("Use an authorized 127.0.0.1 HTTP fixture");
   const chromium=suppliedChromium??(await import("playwright")).chromium,browser=await chromium.launch({headless:true});
@@ -51,7 +52,9 @@ export async function captureMotion(spec,{chromium:suppliedChromium}={}){
       const page=await context.newPage();page.on("dialog",d=>d.dismiss().catch(()=>{}));
       await page.goto(url.href,{waitUntil:"domcontentloaded",timeout:10000});
       if(new URL(page.url()).origin!==url.origin)throw Error("Unexpected navigation");
-      const profile=await page.evaluate(sampleAnimation,spec.selector);
+      let timer,profile;
+      try{profile=await Promise.race([page.evaluate(sampleAnimation,spec.selector),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Motion evaluation timed out")),timeoutMs);})]);}
+      finally{clearTimeout(timer);}
       if(new URL(page.url()).origin!==url.origin)throw Error("Unexpected navigation");
       validate(profile);
       return {profile,scenario:{id:"motion",kind:"animation",observations:{motion:profile}},scope:"selected finite animation in authorized local fixture; controlled timeline, not real-time playback"};
