@@ -90,3 +90,5 @@ Native window file bridge: 8/8 focused native tests passed in actual Node.js 22.
 Architecture map: 14/14 focused Node.js 22.16.0 tests passed (6 new and 8 existing Ghidra importer tests), including a 15,000-node synthetic chain. Ghidra was not available; CLI and MCP wiring remain untested. Exact tested source and dependency blob hashes verified before commit.
 
 ELF symbols: selected architecture/Ghidra/nm suite 17/17 passed in Node.js 22.16.0 with GNU nm 2.44 and a real compiled C fixture. Three new tests include static/dynamic symbols, digest and approval. No artifact execution, Ghidra run, full repository run or MCP handshake claimed.
+
+ELF direct dependency parser: 4/4 focused Node.js 22.16.0 tests passed, including actual compiled executable and shared library checked against readelf, removed section table and malformed synthetic ELF32 both endian fixtures. No full repository run, CLI execution or runtime dependency resolution claimed.
