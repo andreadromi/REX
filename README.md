@@ -88,3 +88,7 @@ Identify an authorized local artifact by signature and SHA-256 with `node src/cl
 ## Ghidra provider
 
 The Ghidra adapter now supports digest-checked report queries, bounded function rankings and focused callers/callees via `rex_ghidra` or `node src/ghidra-cli.js report.json original-binary`. See [Ghidra integration](integrations/ghidra/README.md). Real Ghidra validation is pending; provider remains experimental.
+
+## Minimal installation and remote report mode
+
+The core CLI uses Node.js built-ins; install only the MCP SDK using `npm install --omit=optional` for the agent interface. The opt-in remote report server/client provides API-key authenticated Ghidra report retrieval without local Ghidra installation. No binaries are uploaded; no remote analyzer jobs are launched. See [remote provider setup](docs/remote.md). No hosted endpoint is deployed.

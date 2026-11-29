@@ -1,4 +1,4 @@
-// Optional stdio adapter. Pure tools only; no shell or arbitrary file access.
+// Stdio adapter. Remote report access is opt-in through trusted startup configuration.
 import {Server} from "@modelcontextprotocol/sdk/server/index.js";
 import {StdioServerTransport} from "@modelcontextprotocol/sdk/server/stdio.js";
 import {ListToolsRequestSchema,CallToolRequestSchema} from "@modelcontextprotocol/sdk/types.js";
@@ -10,6 +10,8 @@ import {verifyContract} from "./contract.js";
 import {providers} from "./providers.js";
 import {ioParity} from "./io-parity.js";
 import {ghidraQuery} from "./ghidra.js";
+import {remoteGhidra,remoteConfig} from "./remote.js";
+import {readFile} from "node:fs/promises";
 const server=new Server({name:"rex-fidelity",version:"0.3.0"},{capabilities:{tools:{}}});
 const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
@@ -28,9 +30,14 @@ const definitions=[
   ["rex_contract","Evaluate required scenario observations against an approved reference contract; missing evidence fails.",pair(object),a=>verifyContract(a.reference,a.target)],
   ["rex_audit","Gate required evidence modalities; missing reports fail.",schema({required:array,reports:object},["required","reports"]),a=>auditResults(a.required,a.reports)]
 ];
+if(process.env.REX_REMOTE_CONFIG){
+  const config=JSON.parse(await readFile(process.env.REX_REMOTE_CONFIG,"utf8"));
+  remoteConfig(config);
+  definitions.push(["rex_remote_ghidra","Retrieve a previously staged authorized Ghidra report from the configured server by artifact digest. No upload or execution.",schema({sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},focus:{type:"string"},limit:{type:"integer",minimum:1,maximum:100}},["sha256"]),a=>remoteGhidra(config,a.sha256,{focus:a.focus,limit:a.limit})]);
+}
 server.setRequestHandler(ListToolsRequestSchema,async()=>({tools:definitions.map(([name,description,inputSchema])=>({name,description,inputSchema}))}));
 server.setRequestHandler(CallToolRequestSchema,async({params})=>{
-  try{const def=definitions.find(d=>d[0]===params.name);if(!def)throw Error("Unknown tool");const result=def[3](params.arguments??{});return {content:[{type:"text",text:JSON.stringify(result)}]};}
+  try{const def=definitions.find(d=>d[0]===params.name);if(!def)throw Error("Unknown tool");const result=await def[3](params.arguments??{});return {content:[{type:"text",text:JSON.stringify(result)}]};}
   catch(error){return {isError:true,content:[{type:"text",text:String(error.message)}]};}
 });
 await server.connect(new StdioServerTransport());

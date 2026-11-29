@@ -1,0 +1,5 @@
+{
+  "baseUrl": "https://rex.example.invalid",
+  "keyEnv": "REX_REMOTE_KEY",
+  "timeoutMs": 15000
+}

@@ -20,3 +20,5 @@ Provider routing and IO parity: 15 new synchronous logic cases passed in an isol
 Six additional signature logic tests passed in the isolated JavaScript runtime. Filesystem artifact hashing test is committed but awaits actual Node execution.
 
 Ghidra provider: eight focused importer tests passed in Node.js 22.16.0; repository blob hashes match all three tested files. A separate opt-in real headless test is committed but not executed because Ghidra is unavailable in the development environment. Native exporter compilation and headless run remain pending.
+
+Remote report client/server: two Node.js 22.16.0 test cases with multiple assertions passed using a real loopback HTTP server and synthetic Ghidra report. Remote MCP and production HTTPS deployment are not yet tested.
