@@ -62,3 +62,5 @@ AutoGoal and adaptive continuation: 9/9 focused tests passed in Node.js 22.16.0,
 Adaptive goal and loop suite: 44/44 passed in Node.js 22.16.0, including the prior runtime/mission tests, nine AutoGoal/iteration tests, and four actual subprocess tests of the experimental Stop hook with synthetic events. Client-side Claude Code execution, MCP transport and end-to-end automatic capture remain unvalidated.
 
 AutoGoal direct runtime capture: 51/51 selected runtime, mission, goal and hook tests passed locally in Node.js 22.16.0, with no skips or failures. Seven new tests cover direct draft generation, unknown evidence, real capture/record, policy pin, changed cases, exhausted budget and incompatible mission scope. This is not the entire repository suite or actual client transport validation.
+
+Screen goal bridge: 6/6 synchronous cases passed in isolated JavaScript with a test-only Buffer shim and digest placeholder. Actual Node Buffer, hashing, PNG capture, persisted large images and browser integration remain untested in this run.
