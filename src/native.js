@@ -57,8 +57,9 @@ export function nativeStructure(bytes){
   if([0xcafebabe,0xbebafeca,0xcafebabf,0xbfbafeca].includes(magic))return universalStructure(bytes);
   return machoStructure(bytes);
 }
-export async function inspectNative(path){
-  const file=await open(path,constants.O_RDONLY|(constants.O_NONBLOCK??0));
+export async function inspectNative(path,{noFollow=false}={}){
+  if(noFollow&&typeof constants.O_NOFOLLOW!=="number")throw Error("No-follow file access unsupported");
+  const file=await open(path,constants.O_RDONLY|(constants.O_NONBLOCK??0)|(noFollow?constants.O_NOFOLLOW:0));
   try{
     const before=await file.stat({bigint:true});if(!before.isFile()||before.size>BigInt(MAX))throw Error("Expected regular native file <=64 MiB");
     const bytes=Buffer.alloc(Number(before.size));let offset=0;

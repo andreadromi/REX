@@ -50,3 +50,5 @@ Built-in thin Mach-O: 5/5 Node.js tests passed, including real ARM64 and x86_64 
 Unified native parser: 5/5 Node.js tests passed on Linux, including real cross-compiled PE and assembled universal Mach-O fixtures compared to LLVM. No runtime or decompilation claim.
 
 Native evidence bridge: combined 8/8 new native and bridge tests passed in Node 22 on Linux, including compiled PE, ELF and universal Mach-O fixtures. Exact source blob hashes checked. CLI transport remains untested in this run.
+
+Native/remote combined suite: 13/13 passed on Node.js 22 Linux, including actual loopback HTTP parsing, digest mismatch, symlink refusal, authentication and default-disabled mode. CLI/MCP SDK transport and production deployment are not tested by this suite.

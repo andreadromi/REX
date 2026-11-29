@@ -130,3 +130,5 @@ Use `mission-init`, `mission-step` and `mission-status` to keep an approved refe
 ## Unified native analysis
 
 `inspect-native` dispatches ELF, PE and thin/universal Mach-O from bytes. See [native structural analysis](docs/native.md). PE imports/exports, managed code and decompilation are not implemented.
+
+The opt-in remote native provider now performs actual bounded static parsing of operator-staged ELF, PE and Mach-O files on request. It does not execute binaries or support uploads. See [remote setup](docs/remote.md).

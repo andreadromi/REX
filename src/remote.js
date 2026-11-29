@@ -27,11 +27,18 @@ async function request(config,path,env){
 export async function remoteHealth(config,env){
   const result=await request(config,"/v1/health",env);
   if(result?.protocol!==1||result?.status!=="ok"||!Array.isArray(result.providers)||!result.providers.includes("ghidra-report"))throw Error("Incompatible remote provider protocol");
-  return {protocol:1,status:"reachable",providers:["ghidra-report"],scope:"authenticated report endpoint; analyzer execution not verified"};
+  return {protocol:1,status:"reachable",providers:["ghidra-report",...(result.providers.includes("native-analysis")?["native-analysis"]:[])],scope:"authenticated endpoint capabilities; analyzer execution not verified"};
 }
 export async function remoteGhidra(config,sha256,options={},env){
   if(!digest(sha256))throw Error("Expected an artifact SHA-256");
   const sha=sha256.toLowerCase();
   const report=await request(config,"/v1/ghidra/reports/"+sha,env);
   return ghidraQuery(report,{...options,expectedSha256:sha});
+}
+export async function remoteNative(config,sha256,env){
+  if(!digest(sha256))throw Error("Expected an artifact SHA-256");
+  const sha=sha256.toLowerCase(),report=await request(config,"/v1/native/analysis/"+sha,env);
+  const providers=new Map([["ELF","rex-elf"],["PE","rex-pe"],["Mach-O","rex-macho"],["Mach-O universal","rex-universal"]]);
+  if(report?.schemaVersion!==1||report.artifactSha256!==sha||!providers.has(report.format)||providers.get(report.format)!==report.provider||!Number.isSafeInteger(report.fileSizeBytes)||report.fileSizeBytes<4||report.fileSizeBytes>64*1024*1024)throw Error("Invalid native provider report or digest mismatch");
+  return {report,identity:"matches_requested_digest_label",scope:"trusted remote report; client checks envelope and digest label, not independent parsing"};
 }

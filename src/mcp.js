@@ -17,7 +17,7 @@ import {fuseEvidence} from "./fusion.js";
 import {missionPlan} from "./mission.js";
 import {missionTools} from "./mission-tools.js";
 import {runtimeContract} from "./runtime-contract.js";
-import {remoteGhidra,remoteConfig} from "./remote.js";
+import {remoteGhidra,remoteConfig,remoteNative} from "./remote.js";
 import {readFile} from "node:fs/promises";
 const server=new Server({name:"rex-fidelity",version:"0.4.0"},{capabilities:{tools:{}}});
 const object={type:"object"},array={type:"array"},opts={type:"object"};
@@ -48,6 +48,7 @@ definitions.push(...await missionTools());
 if(process.env.REX_REMOTE_CONFIG){
   const config=JSON.parse(await readFile(process.env.REX_REMOTE_CONFIG,"utf8"));
   remoteConfig(config);
+  definitions.push(["rex_remote_native","Request structural analysis of an authorized pre-staged artifact from the configured server. No upload or binary execution.",schema({sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"}},["sha256"]),a=>remoteNative(config,a.sha256)]);
   definitions.push(["rex_remote_ghidra","Retrieve a previously staged authorized Ghidra report from the configured server by artifact digest. No upload or execution.",schema({sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},focus:{type:"string"},limit:{type:"integer",minimum:1,maximum:100}},["sha256"]),a=>remoteGhidra(config,a.sha256,{focus:a.focus,limit:a.limit})]);
 }
 server.setRequestHandler(ListToolsRequestSchema,async()=>({tools:definitions.map(([name,description,inputSchema])=>({name,description,inputSchema}))}));
