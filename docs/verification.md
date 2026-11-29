@@ -96,3 +96,5 @@ ELF direct dependency parser: 4/4 focused Node.js 22.16.0 tests passed, includin
 ELF dependency evidence: selected architecture/Ghidra/nm/dependency suite passed 22/22 in Node.js 22.16.0 with real C compilation, nm and readelf; no failures or skips. Five new tests compared to the previous 17-test suite. This does not validate Ghidra execution, the full repository, CLI or MCP transport.
 
 Transitive ELF dependency inventory: 26/26 selected tests passed, 0 skipped, using Node 22.16.0, GNU cc/nm/readelf and real compiled artifacts. Four new tests include cyclic graph traversal, missing/ambiguous candidates, absent tables and pinned real artifacts. CLI and MCP transport not tested. No full repository or actual dynamic-loader resolution claim.
+
+Ghidra headless wrapper: 17/17 selected Node.js 22.16.0 tests passed (3 new subprocess tests using a synthetic launcher and 14 graph/importer tests). Actual Ghidra, JADX and ILSpy were unavailable. This verifies the wrapper protocol and rejection logic, not decompilation, CLI wiring or real Ghidra compatibility.

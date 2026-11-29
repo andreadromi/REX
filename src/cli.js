@@ -13,6 +13,7 @@ import {verifyContract} from "./contract.js";
 import {providers} from "./providers.js";
 import {inspectArtifact} from "./artifact.js";
 import {inspectElf} from "./elf.js";
+import {ghidraHeadless} from "./ghidra-headless.js";
 import {inspectElfDependencyGraph} from "./elf-dependency-graph.js";
 import {elfSymbols} from "./elf-symbols.js";
 import {inspectElfDependencies} from "./elf-dependencies.js";
@@ -83,6 +84,7 @@ const help=`REX — agent-native fidelity layer
   correction <reference.json> <previous.json> <target.json>
   inspect <binary-file>
   inspect-elf <authorized-elf>
+  ghidra-headless <approved-spec.json>
   elf-dependency-graph <approved-artifacts.json>
   elf-symbols <authorized-elf> <approved-options.json>
   elf-dependencies <authorized-elf>
@@ -105,7 +107,7 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={"elf-dependency-graph":1,"elf-dependency-evidence":1,"elf-dependencies":1,"elf-symbols":2,"native-window-files":1,"native-window-bundle":1,"draft-web-mission":1,"capture-web-mission-step":3,"motion-profile":2,"capture-motion":1,"capture-exploration":1,"propose-exploration":1,"discover-web":1,"exploration-goal":2,"screen-bundle":1,"capture-goal":1,"capture-mission-step":4,"compile-goal":1,"next-iteration":1,"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={"ghidra-headless":1,"elf-dependency-graph":1,"elf-dependency-evidence":1,"elf-dependencies":1,"elf-symbols":2,"native-window-files":1,"native-window-bundle":1,"draft-web-mission":1,"capture-web-mission-step":3,"motion-profile":2,"capture-motion":1,"capture-exploration":1,"propose-exploration":1,"discover-web":1,"exploration-goal":2,"screen-bundle":1,"capture-goal":1,"capture-mission-step":4,"compile-goal":1,"next-iteration":1,"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
@@ -156,6 +158,7 @@ try{
       case "elf-dependencies":result=await inspectElfDependencies(a);break;
       case "elf-symbols":result=await elfSymbols(a,await load(b));break;
       case "elf-dependency-graph":result=await inspectElfDependencyGraph(await load(a));break;
+      case "ghidra-headless":result=await ghidraHeadless(await load(a));break;
       case "inspect-elf":result=await inspectElf(a);break;
       case "inspect":result=await inspectBinary(a);break;
       case "artifact":result=await inspectArtifact(a);break;
