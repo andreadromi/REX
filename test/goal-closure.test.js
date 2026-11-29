@@ -1,0 +1,19 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdtemp,readFile,writeFile,rm,symlink,rename} from "node:fs/promises";
+import {join} from "node:path";
+import {tmpdir} from "node:os";
+import {compileGoal} from "../src/auto-goal.js";
+import {missionPlan} from "../src/mission.js";
+import {initMission,missionStatus,recordMission} from "../src/mission-session.js";
+const io=(a,b)=>({schemaVersion:1,cases:[{id:"a",input:1,status:"observed",output:a},{id:"b",input:2,status:"observed",output:b}]});
+const inventory={schemaVersion:1,descriptor:{kind:"desktop"},excludedKinds:["screen","interaction","animation"],scenarios:[{id:"run",kind:"io",observations:{io:io(1,2)}}]};
+const target=(a,b)=>({schemaVersion:1,scenarios:[{id:"run",observations:{io:io(a,b)}}]});
+const draft=()=>compileGoal(structuredClone(inventory));
+async function fixture(fn){const root=await mkdtemp(join(tmpdir(),"rex-goal-closure-"));try{await fn(join(root,"mission"),root);}finally{await rm(root,{recursive:true,force:true});}}
+test("explicit scope and exclusions persist in the approved policy",()=>fixture(async dir=>{const d=draft();assert.equal(d.readyForApproval,true);assert.deepEqual(d.policy.goalScope,{kind:"desktop",excludedKinds:inventory.excludedKinds,scenarios:[{id:"run",kind:"io"}]});const m=await initMission(dir,d.policy);const saved=JSON.parse(await readFile(join(dir,"policy.json"),"utf8"));assert.deepEqual(saved.goalScope,d.policy.goalScope);assert.equal((await recordMission(dir,{target:target(1,2)},{expectedPolicyHash:m.policyHash})).pass,true);}));
+test("policy scope cannot omit categories, mislabel modalities or silently ignore a typo",()=>{for(const patch of [{excludedKinds:["animation"]},{scenarios:[{id:"run",kind:"screen"}]},{scenarios:[{id:"other",kind:"io"}]}]){const p=draft().policy;Object.assign(p.goalScope,patch);assert.throws(()=>missionPlan(p,{target:target(1,2)}),/AutoGoal/);}assert.throws(()=>missionPlan({...draft().policy,evidnce:{}},{target:target(1,2)}),/Unknown mission policy/);assert.equal(compileGoal({...inventory,descriptor:{kind:["desktop"]}}).readyForApproval,false);assert.throws(()=>compileGoal({...inventory,scenarios:[{...inventory.scenarios[0],kind:["io"]}]}),/scenario/);});
+test("same failure count inside one IO scenario still identifies a newly broken case",()=>fixture(async dir=>{const p=draft().policy;await initMission(dir,p);await recordMission(dir,{target:target(0,2)});const r=await recordMission(dir,{target:target(1,0)});assert.equal(r.decision,"repair_regression");assert.deepEqual(r.changes.regressed,[{scenario:"run",modality:"io"}]);assert.equal((await missionStatus(dir)).decision,"repair_regression");}));
+test("lost IO observation is evidence missing rather than a measured regression",()=>fixture(async dir=>{await initMission(dir,draft().policy);await recordMission(dir,{target:target(1,2)});const t=target(1,2);t.scenarios[0].observations.io.cases.pop();const r=await recordMission(dir,{target:t});assert.equal(r.pass,false);assert.equal(r.decision,"collect_evidence");assert.equal(r.changes.regressed.length,0);assert.equal(r.changes.obscured.length,1);}));
+test("initialization snapshots policy once before asynchronous filesystem operations",()=>fixture(async dir=>{const p=draft().policy;const pending=initMission(dir,p);p.reference.scenarios[0].observations.io.cases[0].output=99;const m=await pending;assert.equal((await recordMission(dir,{target:target(1,2)},{expectedPolicyHash:m.policyHash})).pass,true);}));
+test("persistent reader rejects oversized and substituted symlink documents",{skip:process.platform==="win32"},()=>fixture(async(dir,root)=>{await initMission(dir,draft().policy);const path=join(dir,"state.json"),backup=join(root,"backup");await rename(path,backup);await symlink(backup,path);await assert.rejects(missionStatus(dir));await rm(path);await writeFile(path,Buffer.alloc(4*1024*1024+1));await assert.rejects(missionStatus(dir),/oversized/);}));

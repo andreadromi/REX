@@ -2,12 +2,15 @@ import {verifyContract} from "./contract.js";
 import {correctionPlan} from "./correction.js";
 import {fuseEvidence} from "./fusion.js";
 import {explorationPlan} from "./explorer.js";
+import {validateGoalScope} from "./goal-scope.js";
 
 export function missionPlan(policy,input,previous=null){
   if(!policy||policy.schemaVersion!==1||!policy.reference||!input||!input.target)throw TypeError("Invalid mission policy or observations");
+  if(Object.keys(policy).some(k=>!["schemaVersion","reference","evidence","exploration","goalScope","webCapture"].includes(k)))throw TypeError("Unknown mission policy field");
   if(Object.keys(input).some(k=>!["target","evidence","transitions"].includes(k)))throw TypeError("Unknown mission observation field");
   const baseline=verifyContract(policy.reference,policy.reference);
   if(!baseline.pass)throw Error("Approved reference has unresolved observations");
+  if(policy.goalScope!==undefined)validateGoalScope(policy.goalScope,policy.reference);
   const correction=correctionPlan(policy.reference,previous?.target??null,input.target);
   const tasks=correction.tasks.map(t=>({...t,category:"contract"}));
   const remaining={contract:correction.remaining,evidence:0,exploration:0};

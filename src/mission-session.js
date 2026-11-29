@@ -1,4 +1,5 @@
-import {mkdir,readFile,writeFile,open,rename,rm,stat} from "node:fs/promises";
+import {mkdir,writeFile,open,rename,rm,stat} from "node:fs/promises";
+import {constants} from "node:fs";
 import {join} from "node:path";
 import {createHash,randomUUID} from "node:crypto";
 import {missionPlan} from "./mission.js";
@@ -9,22 +10,28 @@ const fingerprint=value=>hash(canonical(value));
 const isHash=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
 function encode(value){const s=JSON.stringify(value);if(typeof s!=="string"||Buffer.byteLength(s)>maxBytes)throw Error("Mission document exceeds byte limit");return s;}
 async function load(path){
-  const info=await stat(path);if(!info.isFile()||info.size>maxBytes)throw Error("Invalid or oversized mission document");
-  const s=await readFile(path,"utf8");if(Buffer.byteLength(s)>maxBytes)throw Error("Mission document exceeds byte limit");
-  return JSON.parse(s);
+  const file=await open(path,constants.O_RDONLY|(constants.O_NONBLOCK??0)|(constants.O_NOFOLLOW??0));
+  try{
+    const before=await file.stat({bigint:true});if(!before.isFile()||before.size<1n||before.size>BigInt(maxBytes))throw Error("Invalid or oversized mission document");
+    const bytes=Buffer.alloc(Number(before.size));let offset=0;
+    while(offset<bytes.length){const {bytesRead}=await file.read(bytes,offset,bytes.length-offset,offset);if(!bytesRead)throw Error("Mission document changed during read");offset+=bytesRead;}
+    const after=await file.stat({bigint:true});if(before.size!==after.size||before.mtimeNs!==after.mtimeNs||before.ctimeNs!==after.ctimeNs)throw Error("Mission document changed during read");
+    return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+  }finally{await file.close();}
 }
 async function atomic(path,value){
   const s=encode(value),temp=path+"."+randomUUID()+".tmp";
-  try{await writeFile(temp,s,{flag:"wx",mode:0o600});await rename(temp,path);}finally{await rm(temp,{force:true});}
+  try{const f=await open(temp,"wx",0o600);try{await f.writeFile(s);await f.sync();}finally{await f.close();}await rename(temp,path);}finally{await rm(temp,{force:true});}
 }
 function limits(maxAttempts,stallLimit){if(!Number.isInteger(maxAttempts)||maxAttempts<1||maxAttempts>100||!Number.isInteger(stallLimit)||stallLimit<1||stallLimit>100)throw Error("Invalid mission budgets");}
 export async function initMission(dir,policy,{maxAttempts=12,stallLimit=3}={}){
   limits(maxAttempts,stallLimit);
   // Validate the entire policy before creating a directory.
   missionPlan(policy,{target:{schemaVersion:1,scenarios:[]}});
-  const manifest={schemaVersion:1,policyHash:hash(encode(policy)),maxAttempts,stallLimit};
+  const serialized=encode(policy);
+  const manifest={schemaVersion:1,policyHash:hash(serialized),maxAttempts,stallLimit};
   await mkdir(dir,{recursive:false,mode:0o700});
-  await writeFile(join(dir,"policy.json"),encode(policy),{flag:"wx",mode:0o400});
+  await writeFile(join(dir,"policy.json"),serialized,{flag:"wx",mode:0o400});
   await writeFile(join(dir,"manifest.json"),encode(manifest),{flag:"wx",mode:0o400});
   await atomic(join(dir,"state.json"),{schemaVersion:2,history:[],last:null});
   return manifest;
