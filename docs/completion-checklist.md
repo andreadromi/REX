@@ -4,7 +4,7 @@ This checklist supersedes informal completion percentages. Do not mark a capabil
 
 ## Evidence recorded in this environment
 
-- All 64 test files reconstructed from the repository, 345 tests, 340 passed, zero failed, five skipped; all test/source blobs in the local test suite checked against the staged tree.
+- All 65 test files reconstructed from the repository, 346 tests, 341 passed, zero failed, five skipped; all test/source blobs in the local test suite checked against the staged tree.
 - Real compiled ELF, PE and Mach-O fixtures and ZIP archives: passed selected structural and dependency checks; not equivalent to live platform execution.
 - Core, IO, contracts, correction, AutoGoal, drift, persistence, loop, exploration planning, visual comparisons and evidence fusion: automated fixture tests passed; not a claim of exhaustive application behavior.
 - Legacy web capture, managed/decompiler wrappers, native UI bridges, installer and MCP probe: mock or controlled fixture tests passed; real integrations still open.
@@ -22,7 +22,7 @@ This checklist supersedes informal completion percentages. Do not mark a capabil
 | Ghidra | Analyze compiled fixture using actual installed headless engine, verify known call edge and selected-function pseudocode | Requires Ghidra/JDK |
 | JADX | Decompile owned valid APK/DEX with actual JADX; verify expected generated files and failure path | Requires JADX and valid fixture |
 | ILSpy | Decompile owned compiled managed assembly with actual ilspycmd; verify expected C# inventory and failure path | Requires .NET and ilspycmd |
-| Remote analysis | Real authorized deployment with TLS, authentication, resource limits and failure tests; no production-readiness claim from local HTTP tests | Open |
+| Remote analysis | Real authorized deployment with TLS, authentication, resource limits and failure tests; no production-readiness claim from local HTTP tests | Local TLS and authenticated CLI passed; deployment remains open |
 | End-to-end and benchmark | Run same owned application scope for REX and comparator, measure fidelity, iterations, time and interventions without selecting only favorable cases | Open |
 
 ## Reproduce local Linux checks
@@ -30,7 +30,7 @@ This checklist supersedes informal completion percentages. Do not mark a capabil
 From a trusted checkout with Node 22 and the relevant local compilers, nm, readelf, LLVM tools, Python and unzip:
 
 ```sh
-REX_NM_TEST=1 REX_ELF_DEPS_TEST=1 REX_ELF_TEST=1 \
+REX_TLS_TEST=1 REX_NM_TEST=1 REX_ELF_DEPS_TEST=1 REX_ELF_TEST=1 \
 REX_MACHO_TEST=1 REX_NATIVE_TEST=1 REX_PACKAGE_TEST=1 node --test
 ```
 
@@ -41,3 +41,7 @@ No new technology is required to close a gate merely to increase the number of f
 ### CLI and mission closure
 
 Actual CLI entrypoint (matching repository blob) tested via subprocess, including help, exit codes, positive/negative gates, authorized runtime capture, draft/init, correction, later regression and stale attempt rejection. Two new CLI tests passed. Central cancellation now stops mission status, continuation and direct recording; a failed fresh web acquisition records missing measurements instead of preserving a prior passing result. Three additional regression tests passed. Cancellation is cooperative; it does not forcibly kill an already running subprocess or guarantee atomicity with external filesystem edits.
+
+### Remote transport acceptance
+
+Opt-in `REX_TLS_TEST=1 node --test test/remote-tls.test.js` requires OpenSSL. Real loopback TLS with an ephemeral certificate and the report server's actual request handler was tested via the CLI, including native analysis, Ghidra report retrieval, bad keys, missing artifacts and rejection of an untrusted certificate. This is a test harness, not an external deployment or production reverse proxy. No TLS verification bypass or paid service. Private certificate material is generated temporarily and removed.
