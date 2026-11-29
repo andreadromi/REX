@@ -1,22 +1,26 @@
-// Optional stdio adapter. No file or process access; callers supply snapshots.
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { compare, direct } from "./core.js";
-const server = new Server({name:"rex-fidelity",version:"0.1.0"},{capabilities:{tools:{}}});
-const inputSchema={type:"object",properties:{reference:{type:"object"},target:{type:"object"},options:{type:"object",properties:{geometryTolerance:{type:"number",minimum:0},numericStyleTolerance:{type:"number",minimum:0}}}},required:["reference","target"]};
-server.setRequestHandler(ListToolsRequestSchema,async()=>({tools:[
-  {name:"rex_compare",description:"Compare supplied authorized UI snapshots and return evidence and a scoped gate result.",inputSchema},
-  {name:"rex_direct",description:"Prioritize observed discrepancies for the next correction cycle.",inputSchema}
-]}));
+// Optional stdio adapter. Pure tools only; no shell or arbitrary file access.
+import {Server} from "@modelcontextprotocol/sdk/server/index.js";
+import {StdioServerTransport} from "@modelcontextprotocol/sdk/server/stdio.js";
+import {ListToolsRequestSchema,CallToolRequestSchema} from "@modelcontextprotocol/sdk/types.js";
+import {compare,direct} from "./core.js";
+import {motion,behavior,evidence,decide} from "./intelligence.js";
+import {auditResults} from "./audit.js";
+const server=new Server({name:"rex-fidelity",version:"0.2.0"},{capabilities:{tools:{}}});
+const object={type:"object"},array={type:"array"},opts={type:"object"};
+const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
+const pair=(type)=>schema({reference:type,target:type,options:opts},["reference","target"]);
+const definitions=[
+  ["rex_compare","Compare supplied structured UI snapshots.",pair(object),a=>compare(a.reference,a.target,a.options)],
+  ["rex_direct","Prioritize corrections to measured discrepancies.",pair(object),a=>direct(compare(a.reference,a.target,a.options))],
+  ["rex_motion","Compare measured scalar animation traces.",pair(array),a=>motion(a.reference,a.target,a.options)],
+  ["rex_behavior","Compare observed state transitions.",pair(array),a=>behavior(a.reference,a.target)],
+  ["rex_evidence","Validate evidence provenance and dependency graph.",schema({records:array},["records"]),a=>evidence(a.records)],
+  ["rex_decide","Decide whether to correct, collect evidence, complete or stop.",schema({history:array,options:opts},["history"]),a=>decide(a.history,a.options)],
+  ["rex_audit","Gate required evidence modalities; missing reports fail.",schema({required:array,reports:object},["required","reports"]),a=>auditResults(a.required,a.reports)]
+];
+server.setRequestHandler(ListToolsRequestSchema,async()=>({tools:definitions.map(([name,description,inputSchema])=>({name,description,inputSchema}))}));
 server.setRequestHandler(CallToolRequestSchema,async({params})=>{
-  try {
-    if(!["rex_compare","rex_direct"].includes(params.name))throw new Error("Unknown tool");
-    const {reference,target,options}=params.arguments??{};
-    const report=compare(reference,target,options);
-    return {content:[{type:"text",text:JSON.stringify(params.name==="rex_direct"?direct(report):report)}]};
-  } catch(error) {
-    return {isError:true,content:[{type:"text",text:String(error.message)}]};
-  }
+  try{const def=definitions.find(d=>d[0]===params.name);if(!def)throw Error("Unknown tool");const result=def[3](params.arguments??{});return {content:[{type:"text",text:JSON.stringify(result)}]};}
+  catch(error){return {isError:true,content:[{type:"text",text:String(error.message)}]};}
 });
 await server.connect(new StdioServerTransport());

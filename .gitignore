@@ -1,5 +1,8 @@
 node_modules/
 coverage/
 .rex/
+.rex-session/
 .env
 .env.*
+output/
+rex-ax

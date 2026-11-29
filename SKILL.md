@@ -1,16 +1,16 @@
 ---
 name: rex-fidelity
-description: Compare authorized reference and target application snapshots and iteratively correct measured design and behavior discrepancies.
+description: Measure authorized software fidelity, maintain a fixed baseline, prioritize evidence and verify corrections across supported modalities.
 ---
 
-# Fidelity workflow
+# REX agent workflow
 
-1. Confirm authorization and define the scope of states to measure. Use matching OS, locale, theme, viewport, data and coordinate units.
-2. Capture the reference with trusted measurement tools, label stable state/element IDs, and save it as an approved baseline. Never modify the baseline to improve scores.
-3. Capture the target using the same procedure. Do not invent values or infer inaccessible properties as facts.
-4. Run rex_compare or the CLI compare command. Use rex_direct to prioritize differences. Investigate missing evidence rather than guessing.
-5. Make small, authorized code changes in the target. Rebuild and recapture. Re-run all previous states to catch regressions.
-6. Use the CLI gate or report.pass. A false result means measured differences remain. A true result means only the supplied observations agree. Explicitly report missing coverage and unsupported properties.
-7. Stop on budget, permissions, safety constraints, repeated non-improvement or unavailable evidence; ask for necessary authorization rather than bypassing controls.
+1. Confirm authorization, scope, licenses, permissions and budgets. Use your own or authorized applications and an independent implementation when needed.
+2. Define required states and modalities: structured snapshots, pixels, motion, behavior, evidence. Capture both applications with the same OS, locale, theme, viewport and test data. Use the local web adapter for authorized localhost fixtures, or the read-only macOS AX helper where permissions allow. Never manufacture observations.
+3. Initialize a reference session with the approved snapshot. Do not modify the approved baseline. Record unsupported or inaccessible observations as unknown.
+4. Compare snapshots and run pixel, motion and behavior tools for each required scenario. Use the evidence graph to label conclusions observed, inferred or unknown, with source links. Header inspection does not reveal full architecture.
+5. Use rex_direct and rex_decide to prioritize the next small authorized correction. Rebuild the target, recapture, re-run previously passed cases and evaluate the session. Do not change unrelated design details.
+6. Run an audit requiring every agreed modality; missing reports fail. The session gate only covers structured snapshots; the multi-modal audit is separate. A passed result means measured evidence agrees, not that every internal behavior is known.
+7. Stop when the user requests it, permissions are missing, safety limits apply, evidence is inaccessible, or the iteration/stall budget is reached. Report unresolved findings honestly.
 
-No screenshot capture or auto-correction is provided by the initial core; those are later adapters. 
+Never override agent permissions or safety rules. REX is not a tool for bypassing protections or extracting secrets.

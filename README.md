@@ -1,41 +1,66 @@
 # REX — Reverse Engineering Extended
 
-An open-source-oriented, agent-native fidelity layer for authorized software analysis and independent implementation. REX is a **component for AI coding agents**, not a desktop application.
+**An agent-native evidence and fidelity engine.** REX is a component for AI coding agents, not a desktop app. It helps maintain a measurable reference, reduce design drift, and keep corrections grounded in observed evidence.
 
-## Status: development prototype (0.1.0)
+Development prototype **0.2.0**. Private repository; public release and license review pending.
 
-The initial core compares structured reference and target snapshots, reports objective discrepancies, prioritizes corrections, and supplies a completion gate. It does not yet capture UI automatically, decompile binaries, infer hidden architecture, measure pixels or animations, or guarantee application equivalence. Snapshots must come from trusted measurements. A passing report applies only to supplied observations.
+## Implemented components
+
+| Component | Current capability |
+|---|---|
+| Fidelity Core | Structured state, element, geometry, style and behavioral-check comparison |
+| Pixel Intelligence | PNG/RGBA comparison, changed regions and configurable tolerances |
+| Motion Intelligence | Duration and sampled scalar animation-curve comparison |
+| Behavior Mapping | Observed transition comparison; unknown states fail |
+| Director | Prioritized differences, iteration and stall budgets |
+| Session | Reference SHA-256 check, local history, structured completion gate |
+| Evidence Graph | Observed/inferred/unknown claims with sources and dependencies |
+| Binary Metadata | Bounded read-only ELF, Mach-O and PE header inspection |
+| Browser adapter | Localhost UI capture, computed styles, screenshot and explicit action sequences |
+| macOS adapter | Read-only accessibility window tree and geometry; no style or screen recording |
+| Multi-modal audit | Requires all chosen reports; missing modalities fail |
+| Agent integrations | MCP server, skill and opt-in client examples |
+
+The core does not automatically decompile binaries, discover all states, infer complete architecture, capture native pixels or animation traces, or repair code itself. Capture adapters and MCP are not yet end-to-end tested. An observed match is not a guarantee of complete equivalence.
 
 ## Quick start
 
-Requires Node.js 20+.
+Node.js 20+.
 
 ```sh
 npm test
+node src/cli.js --help
 node src/cli.js compare examples/reference.json examples/target.json
-node src/cli.js direct examples/reference.json examples/target.json
-node src/cli.js gate examples/reference.json examples/target.json
+node src/cli.js session-init .rex-session examples/reference.json
+node src/cli.js session-check .rex-session examples/target.json
 ```
 
-The example deliberately contains discrepancies. Compare and direct return 0 when a report is generated. Gate exits 1 on mismatch, 2 on invalid input, and 0 on agreement.
+The example intentionally fails the gate. Reference files are written exclusively, with read-only permissions and a digest; this detects accidental changes, not malicious edits to both the baseline and manifest. Session history assumes a single writer.
+
+Optional dependencies: `npm install`; for browser capture, `npx playwright install chromium`. Run `node src/cli.js capture-web examples/web-capture.json output` against your authorized localhost app (adjust selectors first). Screenshots may contain visible data; do not publish captures containing personal or confidential information. Use dedicated test accounts and fixtures. Web capture does not automatically explore all states. It blocks cross-origin HTTP requests but is not a hostile-code sandbox.
+
+For macOS, compile and run the helper from an authorized Mac:
+
+```sh
+swiftc native/macos/capture.swift -o rex-ax
+./rex-ax <authorized-app-pid> > snapshot.json
+```
+
+Grant Accessibility permission explicitly. The helper only reads the first accessible window and uses tree-path IDs; different hierarchies may require manual mapping. No native screenshot, pixel capture or dynamic binary instrumentation is implemented.
+
+Other commands: `pixels` compares two PNGs; `motion` compares arrays of {t,value} samples; `behavior` compares arrays of {id,from,action,to,status} observations; `inspect` reads a binary header; `evidence` checks claim records; `audit` aggregates explicitly required reports. See [formats](docs/formats.md).
 
 ## Agent integration
 
-- Read [SKILL.md](SKILL.md) for the repeatable fidelity loop.
-- Optional MCP adapter: run `npm install`, then `npm run mcp`. Configure the client to launch `node /absolute/path/to/REX/src/mcp.js` using stdio. Tools: `rex_compare`, `rex_direct`. MCP integration is not yet end-to-end validated.
-- Use the same approved reference for every correction cycle. Do not edit the reference to manufacture a passing result.
-- The core never executes analyzed applications or changes source code.
+Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides seven pure tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
 
-## Snapshot contract
+## Development priorities
 
-Version 1 uses explicit stable state and element IDs, one coordinate unit (pt or css-px), viewport size, semantic role, bounds, scalar design properties and optional observed behavioral checks. Colors and other strings must use a consistent canonical representation. Missing or unexpected captured items are differences. Numeric geometry and style tolerances default to 0.5 and 0.01 respectively. Geometry tolerances apply in the declared unit. The same canonical capture procedure must be used on both sides.
+1. Verify Node test suite, MCP handshake and client configs in a real runtime.
+2. Test web capture against a deterministic fixture and compile/test Swift on macOS.
+3. Capture native screenshots and motion samples; improve semantic identity mapping.
+4. Implement repeatable state exploration and safe, read-only analysis-tool report imports.
+5. Integrate all evidence into the persistent session, add regression history and benchmark quality.
+6. Prepare licensing, contribution guide and public release.
 
-## Architecture and roadmap
-
-1. Fidelity Core, Director, Gate — initial implementation.
-2. Reproducible reference capture and reference hashes, with read-only baselines.
-3. Native macOS accessibility and screenshot adapters, browser adapter and event replay.
-4. Evidence graph and behavioral coverage, adapters to licensed analysis tools, and continuous agent hooks.
-5. Public benchmarks for actual task fidelity and human interventions.
-
-Use REX only on applications and systems you own or have permission to analyze. Respect software licenses and applicable law; do not bypass access controls or extract secrets. The repository remains private during development; license selection and public release are pending.
+Use REX for applications and systems you own or have permission to analyze. Respect licenses and access controls. No guarantees of full reconstruction, automatic repair, or exact equivalence.

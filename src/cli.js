@@ -1,16 +1,47 @@
 #!/usr/bin/env node
-import { readFile } from "node:fs/promises";
-import { compare, direct } from "./core.js";
-try {
-  const [command, reference, target, ...extra] = process.argv.slice(2);
-  if (!["compare","direct","gate"].includes(command) || !reference || !target || extra.length) {
-    throw new Error("Usage: rex <compare|direct|gate> <reference.json> <target.json>");
+import {readFile} from "node:fs/promises";
+import {compare,direct} from "./core.js";
+import {motion,behavior,evidence,decide} from "./intelligence.js";
+import {initialize,evaluate} from "./session.js";
+import {captureWeb} from "./adapters/web.js";
+import {comparePng} from "./adapters/png.js";
+import {inspectBinary} from "./adapters/binary.js";
+import {auditResults} from "./audit.js";
+const help=`REX — agent-native fidelity layer
+  compare|direct|gate <reference.json> <target.json>
+  session-init <session-dir> <reference.json>
+  session-check <session-dir> <target.json>
+  capture-web <spec.json> <output-dir>
+  pixels <reference.png> <target.png>
+  motion|behavior <reference.json> <target.json>
+  evidence <records.json>
+  director <history.json>
+  inspect <binary-file>
+  audit <required-modalities.json> <reports.json>
+Exit 0: report or passing gate; 1: gate/audit/session mismatch; 2: invalid input/error.`;
+const load=async path=>JSON.parse(await readFile(path,"utf8"));
+try{
+  const [command,...args]=process.argv.slice(2);
+  if(command==="--help"||command==="help"||!command){console.log(help);}
+  else{
+    const count={compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
+    const [a,b]=args;
+    let result;
+    switch(command){
+      case "compare":case "direct":case "gate":{const r=compare(await load(a),await load(b));result=command==="direct"?direct(r):r;break;}
+      case "session-init":result=await initialize(a,await load(b));break;
+      case "session-check":result=await evaluate(a,await load(b));break;
+      case "capture-web":result=await captureWeb(await load(a),b);break;
+      case "pixels":result=await comparePng(a,b);break;
+      case "motion":result=motion(await load(a),await load(b));break;
+      case "behavior":result=behavior(await load(a),await load(b));break;
+      case "evidence":result=evidence(await load(a));break;
+      case "director":result=decide(await load(a));break;
+      case "inspect":result=await inspectBinary(a);break;
+      case "audit":result=auditResults(await load(a),await load(b));break;
+    }
+    console.log(JSON.stringify(result,null,2));
+    if(["gate","audit"].includes(command)&&!result.pass||command==="session-check"&&result.decision.action!=="complete")process.exitCode=1;
   }
-  const load = async (path) => JSON.parse(await readFile(path, "utf8"));
-  const report = compare(await load(reference), await load(target));
-  process.stdout.write(JSON.stringify(command==="direct"?direct(report):report,null,2)+"\n");
-  process.exitCode = command==="gate" && !report.pass ? 1 : 0;
-} catch (error) {
-  process.stderr.write("REX: "+error.message+"\n");
-  process.exitCode=2;
-}
+}catch(error){console.error("REX: "+error.message);process.exitCode=2;}

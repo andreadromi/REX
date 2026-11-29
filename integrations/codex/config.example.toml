@@ -1,0 +1,3 @@
+[mcp_servers.rex]
+command = "node"
+args = ["/absolute/path/to/REX/src/mcp.js"]
