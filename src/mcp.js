@@ -5,6 +5,7 @@ import {ListToolsRequestSchema,CallToolRequestSchema} from "@modelcontextprotoco
 import {compare,direct} from "./core.js";
 import {motion,behavior,evidence,decide} from "./intelligence.js";
 import {auditResults} from "./audit.js";
+import {verifyContract} from "./contract.js";
 const server=new Server({name:"rex-fidelity",version:"0.2.0"},{capabilities:{tools:{}}});
 const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
@@ -16,6 +17,7 @@ const definitions=[
   ["rex_behavior","Compare observed state transitions.",pair(array),a=>behavior(a.reference,a.target)],
   ["rex_evidence","Validate evidence provenance and dependency graph.",schema({records:array},["records"]),a=>evidence(a.records)],
   ["rex_decide","Decide whether to correct, collect evidence, complete or stop.",schema({history:array,options:opts},["history"]),a=>decide(a.history,a.options)],
+  ["rex_contract","Evaluate required scenario observations against an approved reference contract; missing evidence fails.",pair(object),a=>verifyContract(a.reference,a.target)],
   ["rex_audit","Gate required evidence modalities; missing reports fail.",schema({required:array,reports:object},["required","reports"]),a=>auditResults(a.required,a.reports)]
 ];
 server.setRequestHandler(ListToolsRequestSchema,async()=>({tools:definitions.map(([name,description,inputSchema])=>({name,description,inputSchema}))}));

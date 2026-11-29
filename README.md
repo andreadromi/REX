@@ -55,7 +55,7 @@ Other commands: `pixels` compares two PNGs; `motion` compares arrays of {t,value
 
 ## Agent integration
 
-Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides seven pure tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
+Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides eight pure tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
 
 ## Development priorities
 
@@ -67,3 +67,7 @@ Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The option
 6. Prepare licensing, contribution guide and public release.
 
 Use REX for applications and systems you own or have permission to analyze. Respect licenses and access controls. No guarantees of full reconstruction, automatic repair, or exact equivalence.
+
+## Reference Contract (experimental)
+
+The [Reference Contract](docs/reference-contract.md) fixes explicit required scenarios and computes pass/fail from supplied observations instead of accepting agent-provided pass flags. Missing evidence is a failing check. Try `node src/contract-cli.js examples/contract-reference.json examples/contract-target.json`. This is not yet integrated into the session hook.

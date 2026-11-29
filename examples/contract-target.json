@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "settings",
+      "observations": {
+        "motion": [
+          {
+            "t": 0,
+            "value": 0
+          },
+          {
+            "t": 100,
+            "value": 10
+          }
+        ],
+        "pixels": {
+          "width": 1,
+          "height": 1,
+          "rgba": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "settings",
+      "required": [
+        "motion",
+        "behavior",
+        "pixels"
+      ],
+      "observations": {
+        "motion": [
+          {
+            "t": 0,
+            "value": 0
+          },
+          {
+            "t": 100,
+            "value": 10
+          }
+        ],
+        "behavior": [
+          {
+            "id": "open",
+            "from": "home",
+            "action": "click",
+            "to": "settings",
+            "status": "observed"
+          }
+        ],
+        "pixels": {
+          "width": 1,
+          "height": 1,
+          "rgba": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      }
+    }
+  ]
+}

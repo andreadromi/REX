@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {verifyContract} from "../src/contract.js";
+const reference={"schemaVersion":1,"scenarios":[{"id":"settings","required":["motion","behavior","pixels"],"observations":{"motion":[{"t":0,"value":0},{"t":100,"value":10}],"behavior":[{"id":"open","from":"home","action":"click","to":"settings","status":"observed"}],"pixels":{"width":1,"height":1,"rgba":[0,0,0,255]}}}]};
+const target={"schemaVersion":1,"scenarios":[{"id":"settings","observations":{"motion":[{"t":0,"value":0},{"t":100,"value":10}],"behavior":[{"id":"open","from":"home","action":"click","to":"settings","status":"observed"}],"pixels":{"width":1,"height":1,"rgba":[0,0,0,255]}}}]};
+const clone=x=>JSON.parse(JSON.stringify(x));
+test("complete measured contract",()=>assert.ok((()=>verifyContract(reference,target).pass)()));
+test("missing scenario fails",()=>assert.ok((()=>verifyContract(reference,{schemaVersion:1,scenarios:[]}).coverage.missing===3)()));
+test("omitted modality fails",()=>assert.ok((()=>{const t=clone(target);delete t.scenarios[0].observations.motion;return !verifyContract(reference,t).pass})()));
+test("cannot substitute a claimed pass",()=>assert.ok((()=>{const t=clone(target);t.scenarios[0].observations.motion={pass:true};try{verifyContract(reference,t);return false}catch{return true}})()));
+test("visual mismatch fails",()=>assert.ok((()=>{const t=clone(target);t.scenarios[0].observations.pixels.rgba[0]=255;return !verifyContract(reference,t).pass})()));
+test("unknown reference does not pass",()=>assert.ok((()=>{const r=clone(reference);r.scenarios[0].observations.behavior[0].status="unknown";return verifyContract(r,target).checks.some(x=>x.status==="unresolved_reference")})()));
+test("unexpected scenario fails",()=>assert.ok((()=>{const t=clone(target);t.scenarios.push({id:"extra",observations:{}});return !verifyContract(reference,t).pass})()));
+test("duplicate reference scenario rejected",()=>assert.ok((()=>{const r=clone(reference);r.scenarios.push(r.scenarios[0]);try{verifyContract(r,target);return false}catch{return true}})()));
