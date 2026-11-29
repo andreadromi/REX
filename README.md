@@ -158,3 +158,5 @@ An experimental opt-in Claude Code Stop hook uses AutoGoal's persisted iteration
 Pixel correction tasks now identify measured changed regions and overlapping element candidates when coordinates are compatible. Spatial overlap is a localization hint, not proof of the cause.
 
 Multichannel motion profiles compare sampled position, dimensions and opacity using the existing completion contract. Experimental `capture-motion` seeks a selected finite local web animation. See [scope and tests](docs/motion.md).
+
+`draft-web-mission` and `capture-web-mission-step` connect approved local exploration and visual measurements to a persistent mission with pinned target and capture plan. See [web capture missions](docs/explorer.md). Live browser validation remains pending.

@@ -78,3 +78,5 @@ Unified exploration capture: selected suite rerun locally on Node.js 22.16.0, 84
 Multichannel motion: 89/89 selected tests passed in Node.js 22.16.0, including five new motion tests with mocked DOM/browser and actual contract/AutoGoal evaluation. Live browser acquisition and MCP transport are not verified. CLI/MCP wiring was not exercised by this selected suite.
 
 Motion timeout and live fixture: selected Node.js 22.16.0 suite reports 90 passed, 0 failed, 1 skipped (the real browser fixture). Actual Playwright import failed with ERR_MODULE_NOT_FOUND. Mock timeout and resource cleanup tested.
+
+Persistent web capture missions: 95 passed, 0 failed, 1 skipped in a selected local Node.js 22.16.0 suite (96 tests). Five new tests exercise approved target pinning, fresh capture/record, failure -> passing correction -> regression, missing state, cancellation, stale attempt and budget with a simulated browser and decoder. Actual browser, optional combined motion path, CLI wiring and MCP client integration remain unvalidated.
