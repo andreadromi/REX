@@ -28,3 +28,5 @@ Autonomous Explorer planner: ten synchronous tests passed in isolated JavaScript
 Correction Director: seven synchronous tests passed using the actual contract comparators in isolated JavaScript. Agent integration and combined runtime tests pending.
 
 Web explorer: Node.js 22 authorization test passed; real Chromium fixture test did not complete (ERR_BLOCKED_BY_ADMINISTRATOR on local fixture navigation). No browser execution success claimed.
+
+Design DNA: nine synchronous token-profile and distribution tests passed in isolated JavaScript. No native material capture or artistic-quality benchmark is claimed.

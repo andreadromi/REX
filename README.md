@@ -56,7 +56,7 @@ Other commands: `pixels` compares two PNGs; `motion` compares arrays of {t,value
 
 ## Agent integration
 
-Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides fourteen local tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
+Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides sixteen local tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
 
 ## Development priorities
 
@@ -100,3 +100,7 @@ The core CLI uses Node.js built-ins; install only the MCP SDK using `npm install
 ## Correction Director
 
 `rex_correction` prioritizes missing evidence and regressions across all Reference Contract modalities. It provides a bounded task plan, not an automatic source-code editor. See [correction planning](docs/correction.md).
+
+## Design DNA
+
+`rex_design_profile` and `rex_design_diff` summarize and compare measured colors, typography, spacing, radius, material and other tokens by role. The browser explorer is an experimental local fixture adapter; real execution remains unvalidated. See [Design DNA](docs/design.md) and [Explorer](docs/explorer.md).

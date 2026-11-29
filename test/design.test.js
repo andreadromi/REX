@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {designProfile,designDiff} from "../src/design.js";
+const fixture={"schemaVersion":1,"unit":"css-px","states":[{"id":"a","elements":[{"id":"b","role":"button","style":{"fontSize":"14px","color":"rgb(0, 0, 0)"}},{"id":"c","role":"button","style":{"fontSize":"14px","color":"rgb(0, 0, 0)"}}]}]};
+const clone=x=>JSON.parse(JSON.stringify(x));
+test("measured tokens counted",()=>assert.ok((()=>designProfile(fixture).properties.find(x=>x.property==="fontSize").tokens[0].count===2)()));
+test("matching design profile passes",()=>assert.ok((()=>designDiff(fixture,fixture).pass)()));
+test("font change measured",()=>assert.ok((()=>{const t=clone(fixture);t.states[0].elements[0].style.fontSize="16px";return !designDiff(fixture,t).pass})()));
+test("missing style cannot certify",()=>assert.ok((()=>{const t=clone(fixture);t.states[0].elements.forEach(e=>delete e.style.fontSize);return designDiff(fixture,t).differences.some(d=>d.status==="missing_measurement")})()));
+test("empty design evidence cannot pass",()=>assert.ok((()=>{const t=clone(fixture);t.states[0].elements.forEach(e=>e.style={});return !designDiff(t,t).pass})()));
+test("role distributions differ",()=>assert.ok((()=>{const t=clone(fixture);t.states[0].elements[0].role="label";return !designDiff(fixture,t).pass})()));
+test("duplicate element identity rejected",()=>assert.ok((()=>{const t=clone(fixture);t.states[0].elements.push(t.states[0].elements[0]);try{designProfile(t);return false}catch{return true}})()));
+test("unit mismatch rejected",()=>assert.ok((()=>{try{designDiff(fixture,{...fixture,unit:"pt"});return false}catch{return true}})()));
+test("bounded difference report",()=>assert.ok((()=>{const t=clone(fixture);t.states[0].elements.forEach(e=>e.style={});const r=designDiff(fixture,t,{limit:1});return r.remaining===2&&r.differences.length===1})()));

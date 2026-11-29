@@ -15,6 +15,7 @@ import {ioParity} from "./io-parity.js";
 import {remoteHealth,remoteGhidra} from "./remote.js";
 import {explorationPlan} from "./explorer.js";
 import {exploreWeb} from "./web-explorer.js";
+import {designProfile,designDiff} from "./design.js";
 import {correctionPlan} from "./correction.js";
 const help=`REX — agent-native fidelity layer
   compare|direct|gate <reference.json> <target.json>
@@ -28,6 +29,8 @@ const help=`REX — agent-native fidelity layer
   director <history.json>
   explore <model.json>
   explore-web <approved-local-spec.json>
+  design-profile <snapshot.json>
+  design-diff <reference.json> <target.json>
   correction <reference.json> <previous.json> <target.json>
   inspect <binary-file>
   artifact <authorized-file>
@@ -43,7 +46,7 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
@@ -58,6 +61,8 @@ try{
       case "behavior":result=behavior(await load(a),await load(b));break;
       case "evidence":result=evidence(await load(a));break;
       case "correction":result=correctionPlan(await load(a),await load(b),await load(args[2]));break;
+      case "design-profile":result=designProfile(await load(a));break;
+      case "design-diff":result=designDiff(await load(a),await load(b));break;
       case "explore-web":result=await exploreWeb(await load(a));break;
       case "explore":result=explorationPlan(await load(a));break;
       case "director":result=decide(await load(a));break;
