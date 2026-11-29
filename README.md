@@ -154,3 +154,5 @@ An experimental opt-in Claude Code Stop hook uses AutoGoal's persisted iteration
 `exploration-goal` combines screen measurements with declared explorer transitions, stable state fingerprints, and explicit unknown coverage. See [AutoGoal](docs/auto-goal.md).
 
 `discover-web` and `propose-exploration` generate candidate controls and probes for operator review before exploration; no automatic approval. Browser support remains experimental.
+
+Pixel correction tasks now identify measured changed regions and overlapping element candidates when coordinates are compatible. Spatial overlap is a localization hint, not proof of the cause.

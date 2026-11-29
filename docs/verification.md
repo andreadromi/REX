@@ -70,3 +70,5 @@ Screen goal and lossless codec: 61/61 selected runtime, mission, AutoGoal, hook 
 Exploration goal bridge: 67/67 selected Node.js tests passed with no skips or failures, including six new tests using supplied synthetic graph/screen fixtures. Browser execution, CLI wiring and full repository validation remain pending.
 
 Discovery proposals: 6/6 new Node.js tests passed; browser lifecycle exercised with a mock, not real browser navigation. CLI/MCP wiring remains untested.
+
+Visual localization: six new tests passed, bringing the selected runtime/mission/AutoGoal/screen/discovery/exploration suite to 79/79 in actual Node.js 22.16.0, no skips or failures. All tested source and test blob hashes are checked against the resulting tree. This is not a full repository run or a live browser/client test.

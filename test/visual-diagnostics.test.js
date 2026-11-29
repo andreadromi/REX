@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {visualDiagnostics} from "../src/visual-diagnostics.js";
+import {correctionPlan} from "../src/correction.js";
+import {goalFromScreens} from "../src/screen-goal.js";
+const snap={schemaVersion:1,unit:"css-px",states:[{id:"home",viewport:{width:64,height:64},elements:[{id:"left",role:"button",bounds:{x:0,y:0,width:20,height:20},style:{}},{id:"right",role:"button",bounds:{x:40,y:40,width:20,height:20},style:{}}]}]};
+const image={id:"home",width:64,height:64,data:new Uint8Array(64*64*4)};
+const opts={excludedKinds:["interaction","animation"]};
+const report={pass:false,totalPixels:4096,changedRatio:.1,regions:[{x:0,y:0,width:32,height:32,changed:200}]};
+test("pixel discrepancy localizes relevant elements without attributing cause",()=>{const r=visualDiagnostics(snap,snap,report);assert.deepEqual(r.regions[0].candidates.map(x=>x.id),["left","left"]);assert.match(r.scope,/not a causal/);});
+test("unmatched region remains unmapped",()=>{const r=visualDiagnostics(snap,snap,{...report,regions:[{x:0,y:40,width:32,height:24,changed:10}]});assert.equal(r.regions[0].unmapped,true);});
+test("incompatible units or dimensions never map pixels to elements",()=>{assert.equal(visualDiagnostics({...snap,unit:"pt"},snap,report).reason,"unmapped_coordinates");assert.equal(visualDiagnostics(snap,snap,{pass:false,reason:"dimension_mismatch",reference:[64,64],target:[32,32]}).reason,"dimension_mismatch");});
+test("actual pixel comparison supplies correction task with localized region",()=>{const data=new Uint8Array(image.data);for(let y=0;y<16;y++)for(let x=0;x<16;x++)data[(y*64+x)*4]=255;const a=goalFromScreens(snap,[image],opts).policy.reference,b=goalFromScreens(snap,[{...image,data}],opts).policy.reference;const r=correctionPlan(a,null,b);assert.equal(r.pass,false);const d=r.tasks.find(x=>x.modality==="pixels").details;assert.equal(d.reason,"measured_region_overlap");assert.ok(d.regions.some(x=>x.candidates.some(c=>c.id==="left")));assert.ok(d.regions.every(x=>x.candidates.every(c=>c.id!=="right")));});
+test("invalid diagnostic region rejected",()=>assert.throws(()=>visualDiagnostics(snap,snap,{...report,regions:[{x:63,y:0,width:32,height:32,changed:1}]}),/Invalid diagnostic region/));
+test("equal-area screenshots with mismatched viewport dimensions are not mapped",()=>{const a=goalFromScreens(snap,[image],opts).policy.reference,b=structuredClone(a);a.scenarios[0].observations.pixels={width:128,height:32,rgbaBase64:Buffer.from(image.data).toString("base64")};b.scenarios[0].observations.pixels={width:128,height:32,rgbaBase64:Buffer.alloc(image.data.length,255).toString("base64")};const r=correctionPlan(a,null,b);assert.equal(r.tasks.find(t=>t.modality==="pixels").details.reason,"unmapped_coordinates");});
