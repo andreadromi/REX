@@ -1,0 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {compare,direct} from "../src/core.js";
+const sample={"schemaVersion":1,"unit":"pt","states":[{"id":"settings","viewport":{"width":800,"height":600},"elements":[{"id":"save","role":"button","text":"Save","bounds":{"x":12,"y":20,"width":80,"height":30},"style":{"fontSize":13,"fill":"#333333","cornerRadius":6}}],"checks":{"savePersists":true}}]};
+const clone=(x)=>JSON.parse(JSON.stringify(x));
+test("exact match",()=>assert.ok((()=>compare(sample,clone(sample)).pass===true)()));
+test("geometry tolerance",()=>assert.ok((()=>{const t=clone(sample);t.states[0].elements[0].bounds.x=12.4;return compare(sample,t).pass})()));
+test("detect geometry, style and behavior",()=>assert.ok((()=>{const t=clone(sample);t.states[0].elements[0].bounds.x=15;t.states[0].elements[0].style.cornerRadius=9;t.states[0].checks.savePersists=false;const r=compare(sample,t);return !r.pass&&r.differences.map(d=>d.kind).join(",")==="behavior,geometry,style"})()));
+test("missing style evidence",()=>assert.ok((()=>{const t=clone(sample);delete t.states[0].elements[0].style.fill;return compare(sample,t).differences.some(d=>d.field==="fill"&&d.actual===null)})()));
+test("missing state",()=>assert.ok((()=>{const t=clone(sample);t.states[0].id="other";return compare(sample,t).differences.some(d=>d.kind==="missing_state")})()));
+test("missing element",()=>assert.ok((()=>{const t=clone(sample);t.states[0].elements[0].id="other";return compare(sample,t).differences.some(d=>d.kind==="missing_element")})()));
+test("duplicate IDs rejected",()=>assert.ok((()=>{const t=clone(sample);t.states.push(t.states[0]);try{compare(sample,t);return false}catch(e){return e instanceof TypeError}})()));
+test("no vacuous empty baseline",()=>assert.ok((()=>{try{compare({...sample,states:[]},sample);return false}catch(e){return e instanceof TypeError}})()));
+test("unit mismatch",()=>assert.ok((()=>{try{compare(sample,{...sample,unit:"css-px"});return false}catch(e){return e instanceof TypeError}})()));
+test("director prioritizes missing items",()=>assert.ok((()=>{const t=clone(sample);t.states[0].elements[0].id="other";const d=direct(compare(sample,t),1);return d.remaining===2&&d.tasks.length===1&&d.tasks[0].priority===2})()));
+test("missing observations fail",()=>assert.ok((()=>{const t=clone(sample);delete t.states[0].checks;return !compare(sample,t).pass})()));
+test("deterministic order",()=>assert.ok((()=>{const t=clone(sample);t.states[0].elements[0].style={cornerRadius:9,fill:"#000000",fontSize:14};const r=compare(sample,t);t.states[0].elements[0].style={fontSize:14,fill:"#000000",cornerRadius:9};return JSON.stringify(r)===JSON.stringify(compare(sample,t))})()));

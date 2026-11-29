@@ -1,0 +1,20 @@
+{
+  "name": "rex-fidelity",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic agent-native fidelity core",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "mcp": "node src/mcp.js"
+  },
+  "bin": {
+    "rex": "src/cli.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "unit": "pt",
+  "states": [
+    {
+      "id": "settings",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "elements": [
+        {
+          "id": "save",
+          "role": "button",
+          "text": "Save",
+          "bounds": {
+            "x": 12,
+            "y": 20,
+            "width": 80,
+            "height": 30
+          },
+          "style": {
+            "fontSize": 13,
+            "fill": "#333333",
+            "cornerRadius": 6
+          }
+        }
+      ],
+      "checks": {
+        "savePersists": true
+      }
+    }
+  ]
+}
