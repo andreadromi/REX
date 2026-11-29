@@ -1,5 +1,5 @@
 import {compileGoal} from "./auto-goal.js";
-import {captureRuntime} from "./runtime.js";
+import {captureRuntime,validateRuntimeSpec} from "./runtime.js";
 import {runtimeContract} from "./runtime-contract.js";
 import {missionCaptureContext,recordMission,missionCancelled} from "./mission-session.js";
 export function goalFromRuntime(capture){
@@ -28,7 +28,14 @@ export async function captureMissionStep(dir,spec,{expectedPolicyHash,expectedAt
     if(!a||seen.has(c.id)||!Array.isArray(c.args)||JSON.stringify(c.args)!==JSON.stringify(a.args)||a.platform!==process.platform||a.arch!==process.arch||a.environment!=="minimal C locale, UTC, new working directory per case")throw Error("Runtime cases differ from approved mission");
     seen.add(c.id);
   }
-  const capture=await captureRuntime(spec),target=runtimeContract(capture);
+  spec=validateRuntimeSpec(spec);
+  let target;
+  try{target=runtimeContract(await captureRuntime(spec));}
+  catch{
+    if(await missionCancelled(dir))throw Error("Mission cancelled during capture; results not recorded");
+    const failed=await recordMission(dir,{target:{schemaVersion:1,scenarios:[]}},{expectedPolicyHash,expectedAttempt});
+    return {...failed,captureFailed:true};
+  }
   if(await missionCancelled(dir))throw Error("Mission cancelled during capture; results not recorded");
   return recordMission(dir,{target},{expectedPolicyHash,expectedAttempt});
 }

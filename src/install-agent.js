@@ -1,4 +1,5 @@
-import {lstat,mkdir,open,readFile,realpath,rmdir,unlink} from "node:fs/promises";
+import {lstat,mkdir,open,realpath,rmdir,unlink} from "node:fs/promises";
+import {constants} from "node:fs";
 import {join,isAbsolute,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {agentConfig,doctor} from "./setup.js";
@@ -21,7 +22,16 @@ export async function planAgentInstall(agent,project,{directory=root,node=proces
   if(base===rex)throw Error("Choose a project separate from the REX installation");
   const config=agentConfig(agent,{directory:rex,node}),diagnostics=await doctor({directory:rex});
   if(!diagnostics.files.mcp||!diagnostics.files.skill)throw Error("REX installation files missing");
-  const skill=await readFile(join(rex,"SKILL.md"),"utf8");
+  const handle=await open(join(rex,"SKILL.md"),constants.O_RDONLY|(constants.O_NONBLOCK??0)|(constants.O_NOFOLLOW??0));
+  let skill;
+  try{
+    const before=await handle.stat({bigint:true});
+    if(!before.isFile()||before.size<1n||before.size>256000n)throw Error("Invalid or oversized REX skill document");
+    const bytes=Buffer.alloc(Number(before.size));let offset=0;
+    while(offset<bytes.length){const {bytesRead}=await handle.read(bytes,offset,bytes.length-offset,offset);if(!bytesRead)throw Error("REX skill changed during read");offset+=bytesRead;}
+    const after=await handle.stat({bigint:true});if(before.size!==after.size||before.mtimeNs!==after.mtimeNs||before.ctimeNs!==after.ctimeNs)throw Error("REX skill changed during read");
+    skill=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  }finally{await handle.close();}
   if(Buffer.byteLength(skill)>256000||!/^---\r?\nname: rex-fidelity\r?\n/.test(skill))throw Error("Invalid REX skill document");
   const files=[{path:paths[agent][0],content:config.content},{path:paths[agent][1],content:skill}],conflicts=[];
   for(const f of files){await parents(base,f.path);if(await info(join(base,f.path)))conflicts.push(f.path);}

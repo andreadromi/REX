@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdtemp,mkdir,writeFile,readFile,rm,symlink} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {createHash} from "node:crypto";
+import {captureRuntime} from "../src/runtime.js";
+import {captureGoal,captureMissionStep} from "../src/goal-capture.js";
+import {initMission,missionStatus} from "../src/mission-session.js";
+import {nextIteration} from "../src/loop.js";
+import {decodePixels} from "../src/pixel-codec.js";
+import {planAgentInstall} from "../src/install-agent.js";
+async function fixture(fn){const dir=await mkdtemp(join(tmpdir(),"rex-operation-"));try{await fn(dir);}finally{await rm(dir,{recursive:true,force:true});}}
+const sha=createHash("sha256").update(await readFile(process.execPath)).digest("hex");
+const spec=()=>({schemaVersion:1,approved:true,executable:process.execPath,executableSha256:sha,cases:[{id:"one",args:["-e","process.stdout.write('ok')"]}]});
+test("runtime snapshots approved arguments before awaiting filesystem",{skip:!['linux','darwin'].includes(process.platform)},async()=>{const s=spec(),p=captureRuntime(s);s.cases[0].args[1]="process.stdout.write('changed')";const r=await p;assert.equal(r.cases[0].output.stdoutBase64,"b2s=");await assert.rejects(captureRuntime({...spec(),cases:[{id:"one",args:Array(2)}]}),/runtime case/);});
+test("failed fresh runtime capture invalidates previous pass; recovery requires new evidence",{skip:!['linux','darwin'].includes(process.platform)},()=>fixture(async root=>{const s=spec(),d=await captureGoal(s),dir=join(root,"mission"),m=await initMission(dir,d.policy),run=(n,spec)=>captureMissionStep(dir,spec,{expectedPolicyHash:m.policyHash,expectedAttempt:n});assert.equal((await run(0,s)).pass,true);await assert.rejects(run(1,{...s,approved:false}),/approved/);assert.equal((await missionStatus(dir)).attempt,1);const fail=await run(1,{...s,executable:join(root,"missing")});assert.equal(fail.captureFailed,true);assert.equal(fail.pass,false);assert.equal((await missionStatus(dir)).pass,false);assert.equal((await run(2,s)).pass,true);}));
+test("loop preserves digest-based evidence task identity",()=>fixture(async root=>{const d=await captureGoal(spec()),dir=join(root,"mission"),claim="managed-source:"+sha;await initMission(dir,{...d.policy,evidence:{artifactSha256:sha,required:[claim]}});const r=await nextIteration(dir);assert.ok(r.tasks.some(t=>t.claim===claim));assert.ok(r.prompt.includes(claim));}));
+test("sparse legacy pixel arrays cannot silently become zero bytes",()=>{assert.throws(()=>decodePixels({width:1,height:1,rgba:Array(4)}),/RGBA/);assert.deepEqual([...decodePixels({width:1,height:1,rgba:[0,1,2,255]}).data],[0,1,2,255]);});
+test("installer refuses oversized and substituted skill files",{skip:process.platform==='win32'},()=>fixture(async root=>{const directory=join(root,"rex"),project=join(root,"project"),skill=join(directory,"SKILL.md");await mkdir(join(directory,"src"),{recursive:true});await mkdir(project);await writeFile(join(directory,"src","mcp.js"),"// fixture");await writeFile(join(directory,"package.json"),"{}");await writeFile(skill,Buffer.alloc(256001));await assert.rejects(planAgentInstall("codex",project,{directory}),/oversized/);await rm(skill);const target=join(root,"other.md");await writeFile(target,"---\nname: rex-fidelity\n---\n");await symlink(target,skill);await assert.rejects(planAgentInstall("codex",project,{directory}));}));

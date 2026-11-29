@@ -24,7 +24,7 @@ export function decodePixels(x){
     const packed=base64(x.rgbaDeflateBase64,length+65536);
     try{const result=inflateSync(packed,{maxOutputLength:length,info:true});if(result.engine.bytesWritten!==packed.length)throw Error("Trailing data");data=result.buffer;}catch{throw TypeError("Invalid compressed RGBA encoding");}
   }else if(keys[0]==="rgbaBase64")data=base64(x.rgbaBase64,length);
-  else{if(!Array.isArray(x.rgba)||x.rgba.length!==length||length>4000000||!x.rgba.every(v=>Number.isInteger(v)&&v>=0&&v<=255))throw TypeError("Invalid or oversized RGBA observation");data=Uint8Array.from(x.rgba);}
+  else{if(!Array.isArray(x.rgba)||x.rgba.length!==length||length>4000000||!Array.from(x.rgba).every(v=>Number.isInteger(v)&&v>=0&&v<=255))throw TypeError("Invalid or oversized RGBA observation");data=Uint8Array.from(x.rgba);}
   if(data.length!==length)throw TypeError("Invalid RGBA encoding length");
   return {width:x.width,height:x.height,data};
 }

@@ -26,17 +26,22 @@ function invoke(executable,args,cwd,timeout,maxBuffer){
     child.stdin?.on("error",()=>{});child.stdin?.end();
   });
 }
-export async function captureRuntime(spec){
+export function validateRuntimeSpec(spec){
   if(!["linux","darwin"].includes(process.platform))throw Error("Runtime fixtures currently require Linux or macOS");
   if(!spec||spec.schemaVersion!==1||spec.approved!==true||typeof spec.executable!=="string"||!isAbsolute(spec.executable)||!digest(spec.executableSha256)||!Array.isArray(spec.cases)||!spec.cases.length||spec.cases.length>20)throw Error("Explicitly approved trusted executable, digest and 1-20 cases required");
   const timeout=spec.timeoutMs??3000,maxBuffer=spec.maxOutputBytes??65536;
   if(!Number.isInteger(timeout)||timeout<100||timeout>10000||!Number.isInteger(maxBuffer)||maxBuffer<1||maxBuffer>65536)throw Error("Invalid runtime limits");
   const seen=new Set();
   for(const c of spec.cases){
-    if(!c||typeof c.id!=="string"||!/^[A-Za-z0-9_-]{1,64}$/.test(c.id)||seen.has(c.id)||!Array.isArray(c.args)||c.args.length>32||!c.args.every(a=>typeof a==="string"&&a.length<=2048&&!a.includes("\0")))throw Error("Invalid or duplicate runtime case");
+    if(!c||typeof c.id!=="string"||!/^[A-Za-z0-9_-]{1,64}$/.test(c.id)||seen.has(c.id)||!Array.isArray(c.args)||c.args.length>32||!Array.from(c.args).every(a=>typeof a==="string"&&a.length<=2048&&!a.includes("\0")))throw Error("Invalid or duplicate runtime case");
     seen.add(c.id);
   }
-  const executable=await realpath(spec.executable),expected=spec.executableSha256.toLowerCase();
+  return {schemaVersion:1,approved:true,executable:spec.executable,executableSha256:spec.executableSha256.toLowerCase(),timeoutMs:timeout,maxOutputBytes:maxBuffer,cases:spec.cases.map(c=>({id:c.id,args:[...c.args]}))};
+}
+export async function captureRuntime(spec){
+  spec=validateRuntimeSpec(spec);
+  const timeout=spec.timeoutMs,maxBuffer=spec.maxOutputBytes;
+  const executable=await realpath(spec.executable),expected=spec.executableSha256;
   if(await executableHash(executable)!==expected)throw Error("Executable SHA-256 mismatch");
   const cases=[];
   for(const c of spec.cases){
