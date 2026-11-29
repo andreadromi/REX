@@ -19,4 +19,8 @@ For a local headless run using the official documented interface, use a newly cr
 
 Official references: https://github.com/NationalSecurityAgency/ghidra/blob/master/Ghidra/RuntimeScripts/support/analyzeHeadlessREADME.md and https://ghidra.re/ghidra_docs/api/ghidra/program/model/listing/Program.html.
 
-Validation: pure importer tests pass in an isolated JS runtime. Native exporter compilation and a real headless analysis remain mandatory before marking this provider ready. No external code is vendored and no dynamic instrumentation or protection bypass is provided. Static observations are incomplete; no claim of full architecture or source recovery.
+Validation: eight importer tests passed in Node.js 22.16.0; Git blob hashes for the tested engine, dependency and test file match the repository. Native exporter compilation and a real headless analysis remain mandatory before marking this provider ready. No external code is vendored and no dynamic instrumentation or protection bypass is provided. Static observations are incomplete; no claim of full architecture or source recovery.
+
+## Real integration test (Linux/macOS)
+
+With a trusted Ghidra installation and C compiler, run `GHIDRA_HOME=/path/to/ghidra REX_GHIDRA_TEST=1 node --test test/ghidra.integration.test.js`. This compiles the original fixture, analyzes it in a temporary project without executing the binary, verifies its digest and checks a known static call relationship. The test has not yet run against a real Ghidra installation. No external downloads are performed by this test.
