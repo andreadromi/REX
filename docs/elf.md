@@ -1,0 +1,7 @@
+# Built-in ELF structural provider
+
+Run `node src/cli.js inspect-elf /path/to/authorized-elf` on a trusted local fixture. No external analyzer or npm dependency is required. The implementation reads up to 64 MiB and computes SHA-256 over the actual parsed bytes. It reports class, byte order, machine and file type identifiers and section metadata, including whether sections have file-backed bytes. 64-bit sizes are decimal strings rather than lossy JS numbers.
+
+Supports ELF32/ELF64, both byte orders and extended section numbering within explicit limits (4096 entries, 8 MiB name table). Rejects malformed and out-of-bounds data; non-UTF-8 section names are unsupported. A missing section table is explicitly reported as absent; this is not a whole-file validation or disassembly. Does not execute or modify the artifact. No source recovery, runtime analysis or vulnerability discovery is performed. Inspect only owned or authorized artifacts.
+
+Verification: 7/7 tests passed in Node.js 22.16.0 on Linux, including the opt-in compiled C fixture and independent readelf checks for four section names, file digest and non-file-backed .bss. Reproduce with `REX_ELF_TEST=1 node --test test/elf.test.js` on a Linux machine with cc and readelf. Other tests use synthetic byte fixtures. CLI wiring is not included in that test run. LIEF could not be installed in this environment and remains a planned external provider. This built-in parser does not replace LIEF's broader functionality.

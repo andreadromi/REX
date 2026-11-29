@@ -42,3 +42,5 @@ Runtime fixture capture: 6/6 tests passed in Node.js 22.16.0 on Linux; actual ch
 Combined runtime/mission modules: 26/26 passed in Node.js 22.16.0 on Linux, including three new runtime-contract tests and an end-to-end real-process capture -> contract -> persisted mission -> passing correction -> regression. CLI and MCP transport still need separate testing.
 
 Persistent mission tool handlers: 31/31 combined runtime and mission tests passed in Node.js 22.16.0, including five new tests for opt-in startup configuration, policy pinning, read-only defaults, stale attempt rejection and restart. Actual MCP SDK transport is not tested; the SDK was unavailable in the local test runtime.
+
+Built-in ELF: 7/7 Node.js 22.16.0 tests passed on Linux, including an actual compiled C fixture with SHA-256 and independent readelf section-name checks. CLI routing and external LIEF integration are not validated. LIEF installation was unavailable.

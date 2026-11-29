@@ -118,3 +118,7 @@ Use `mission-init`, `mission-step` and `mission-status` to keep an approved refe
 `capture-runtime` records actual output bytes and exit status for explicitly approved trusted local programs, with a fixed executable digest and bounded direct-process execution. Output feeds the IO comparator and Reference Contract. It is not a sandbox or an agent-exposed execution tool. See [runtime setup](docs/runtime.md).
 
 `runtime-contract` converts captured fixture results to a Reference Contract with platform, architecture and environment included in compared inputs. An end-to-end test exercises actual runtime capture, mission persistence, correction and regression detection.
+
+## Built-in ELF structural analysis
+
+`inspect-elf` provides bounded read-only section metadata and an exact file digest without external dependencies. See [ELF provider](docs/elf.md). LIEF remains planned; this is an independent lightweight provider, not full decompilation.

@@ -22,6 +22,7 @@ export function detectTarget(input){
 export function providers(descriptor,available=[]){
   if(!Array.isArray(available)||!available.every(x=>typeof x==="string"))throw TypeError("Available provider IDs must be strings");
   const catalog=[
+    {id:"rex-elf",targets:["native"],formats:["elf"],operations:["bounded ELF section metadata","artifact digest"],integration:"implemented",requires:null},
     {id:"rex-binary",targets:["native","unknown"],operations:["header metadata"],integration:"implemented",requires:null},
     {id:"rex-ghidra",targets:["native"],operations:["static function inventory","digest-bound report query","bounded callers and callees"],integration:"experimental",requires:"ghidra"},
     {id:"rex-web",targets:["web","electron"],operations:["local web snapshots","controlled actions"],integration:"experimental",requires:"playwright"},
@@ -35,5 +36,5 @@ export function providers(descriptor,available=[]){
     {id:"electron-package",targets:["electron"],operations:["authorized package inventory"],integration:"planned",requires:"asar"}
   ];
   const route=detectTarget(descriptor);
-  return {...route,providers:catalog.filter(p=>p.targets.some(t=>route.candidates.includes(t))).map(p=>({...p,availability:p.integration==="planned"?"not_integrated":p.requires===null?"built_in":available.includes(p.requires)?"reported_present":"unverified",ready:p.integration==="implemented"&&p.requires===null})),scope:"routing hints; installed tools and integration readiness are distinct"};
+  return {...route,providers:catalog.filter(p=>p.targets.some(t=>route.candidates.includes(t))&&(!p.formats||p.formats.includes((descriptor.format??"").toLowerCase()))).map(p=>({...p,availability:p.integration==="planned"?"not_integrated":p.requires===null?"built_in":available.includes(p.requires)?"reported_present":"unverified",ready:p.integration==="implemented"&&p.requires===null})),scope:"routing hints; installed tools and integration readiness are distinct"};
 }
