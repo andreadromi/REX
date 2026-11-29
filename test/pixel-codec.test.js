@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {encodePixels,decodePixels} from "../src/pixel-codec.js";
+import {goalFromScreens} from "../src/screen-goal.js";
+import {initMission,recordMission} from "../src/mission-session.js";
+import {deflateSync} from "node:zlib";
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+const image={id:"home",width:1280,height:800,data:new Uint8Array(1280*800*4).fill(40)};
+test("full viewport compressed pixels round-trip exactly",()=>{const encoded=encodePixels(image);assert.ok(encoded.rgbaDeflateBase64);assert.ok(JSON.stringify(encoded).length<10000);assert.deepEqual(decodePixels(encoded).data,Buffer.from(image.data));});
+test("compressed data bounds reject bombs, truncated and trailing streams",()=>{const packed=deflateSync(Buffer.alloc(100000));const base={width:1,height:1};assert.throws(()=>decodePixels({...base,rgbaDeflateBase64:packed.toString("base64")}),/encoding/);const good=deflateSync(Buffer.alloc(4));for(const b of [good.subarray(0,good.length-2),Buffer.concat([good,Buffer.from([1])])])assert.throws(()=>decodePixels({...base,rgbaDeflateBase64:b.toString("base64")}),/encoding/);});
+test("normal-sized screens fit persisted mission and detect changed pixels",async()=>{const root=await mkdtemp(join(tmpdir(),"rex-screen-codec-"));try{const snap={schemaVersion:1,unit:"css-px",states:[{id:"home",viewport:{width:1280,height:800},elements:[{id:"button",role:"button",bounds:{x:10,y:20,width:100,height:40},style:{color:"red"}}]}]},options={excludedKinds:["interaction","animation"]},draft=goalFromScreens(snap,[image],options),dir=join(root,"mission");assert.equal(draft.readyForApproval,true);await initMission(dir,draft.policy);const other={...image,data:new Uint8Array(image.data.length).fill(100)};assert.equal((await recordMission(dir,{target:goalFromScreens(snap,[other],options).policy.reference})).pass,false);assert.equal((await recordMission(dir,{target:draft.policy.reference})).pass,true);}finally{await rm(root,{recursive:true,force:true});}});
+test("encoded screen bundle produces both draft and target observations",async()=>{const {screenBundle}=await import("../src/screen-goal.js");const snapshot={schemaVersion:1,unit:"css-px",states:[{id:"home",viewport:{width:1280,height:800},elements:[{id:"button",role:"button",bounds:{x:10,y:20,width:100,height:40},style:{}}]}]};const b={schemaVersion:1,snapshot,images:[{id:"home",...encodePixels(image)}],options:{excludedKinds:["interaction","animation"]}};const r=screenBundle(b);assert.equal(r.goal.readyForApproval,true);assert.deepEqual(r.target.scenarios[0].observations,r.goal.policy.reference.scenarios[0].observations);assert.equal(screenBundle({...b,images:[]}).goal.readyForApproval,false);assert.throws(()=>screenBundle({...b,images:[{id:"home",width:1,height:1,rgbaBase64:"bad"}]}),/encoding/);});

@@ -1,12 +1,9 @@
 import {compare} from "./core.js";
 import {compileGoal} from "./auto-goal.js";
 import {createHash} from "node:crypto";
+import {encodePixels,decodePixels} from "./pixel-codec.js";
+export {encodePixels} from "./pixel-codec.js";
 const safeId=s=>typeof s==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(s);
-const MAX_PIXELS=1000000;
-export function encodePixels(image){
-  if(!image||!Number.isSafeInteger(image.width)||!Number.isSafeInteger(image.height)||image.width<1||image.height<1||image.width*image.height>MAX_PIXELS||!(image.data instanceof Uint8Array)||image.data.length!==image.width*image.height*4)throw Error("Invalid captured pixel data");
-  return {width:image.width,height:image.height,rgbaBase64:Buffer.from(image.data).toString("base64")};
-}
 export function screenInventory(snapshot,images,{kind="web",excludedKinds=[],additionalScenarios=[]}={}){
   if(!["web","desktop","mobile","game"].includes(kind)||!Array.isArray(images)||!Array.isArray(additionalScenarios)||!Array.isArray(snapshot?.states)||snapshot.states.length>100)throw Error("Invalid screen inventory");
   compare(snapshot,snapshot);
@@ -32,4 +29,11 @@ export function goalFromScreens(snapshot,images,options){
   const inventory=screenInventory(snapshot,images,options);
   const draft=compileGoal(inventory);
   return {...draft,inventoryDigest:createHash("sha256").update(JSON.stringify(inventory)).digest("hex"),scope:"paired supplied screenshots and structured snapshots; behavior and motion require measured scenarios or explicitly reviewed exclusions"};
+}
+
+export function screenBundle(bundle){
+  if(!bundle||bundle.schemaVersion!==1||!Array.isArray(bundle.images)||bundle.images.length>100)throw Error("Invalid screen bundle");
+  const images=bundle.images.map(i=>({id:i.id,...decodePixels(i)}));
+  const inventory=screenInventory(bundle.snapshot,images,bundle.options);
+  return {goal:compileGoal(inventory),target:{schemaVersion:1,scenarios:inventory.scenarios.map(s=>({id:s.id,observations:s.observations}))},scope:"supplied screen bundle; no live capture or freshness verification"};
 }

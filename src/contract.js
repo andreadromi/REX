@@ -1,5 +1,6 @@
 import {compare} from "./core.js";
 import {ioParity} from "./io-parity.js";
+import {decodePixels} from "./pixel-codec.js";
 import {pixels,motion,behavior} from "./intelligence.js";
 export function verifyContract(reference,target){
   const modes=["snapshot","pixels","motion","behavior","io"];
@@ -16,22 +17,10 @@ export function verifyContract(reference,target){
     }
     return result;
   };
-  const rgba=x=>{
-    if(!obj(x)||!Number.isSafeInteger(x.width)||!Number.isSafeInteger(x.height)||x.width<=0||x.height<=0||x.width*x.height>1000000)throw TypeError("Invalid or oversized RGBA observation");
-    const length=x.width*x.height*4;
-    if(own(x,"rgbaBase64")){
-      if(own(x,"rgba")||typeof x.rgbaBase64!=="string"||x.rgbaBase64.length!==4*Math.ceil(length/3))throw TypeError("Invalid RGBA encoding");
-      const data=Buffer.from(x.rgbaBase64,"base64");
-      if(data.length!==length||data.toString("base64")!==x.rgbaBase64)throw TypeError("Invalid RGBA encoding");
-      return {width:x.width,height:x.height,data};
-    }
-    if(!Array.isArray(x.rgba)||x.rgba.length!==length||!x.rgba.every(v=>Number.isInteger(v)&&v>=0&&v<=255))throw TypeError("Invalid or oversized RGBA observation");
-    return {width:x.width,height:x.height,data:Uint8Array.from(x.rgba)};
-  };
   const evaluate=(k,a,b)=>{
     if(k==="io")return ioParity(a,b);
     if(k==="snapshot")return compare(a,b);
-    if(k==="pixels")return pixels(rgba(a),rgba(b));
+    if(k==="pixels")return pixels(decodePixels(a),decodePixels(b));
     if(k==="motion")return motion(a,b);
     if(k==="behavior")return behavior(a,b);
     throw TypeError("Unknown modality");
