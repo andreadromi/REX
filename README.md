@@ -82,3 +82,5 @@ The unified CLI also supports `contract reference.json target.json`; missing req
 ## Universal provider and IO layer
 
 `node src/cli.js providers examples/target-descriptor.json` returns a routing plan with explicit implemented, experimental and planned states. It does not execute or install providers. `node src/cli.js io examples/cli-reference.json examples/cli-target.json` checks supplied input/output observations; `io` is also a reference-contract modality. Supports fixtures for CLI tools, owned APIs, file compatibility and simulations. See [providers](docs/providers.md).
+
+Identify an authorized local artifact by signature and SHA-256 with `node src/cli.js artifact /path/to/file`. See [artifact identification](docs/artifact.md). No automatic execution or extraction is performed.
