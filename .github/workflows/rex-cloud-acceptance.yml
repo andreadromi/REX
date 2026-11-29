@@ -103,3 +103,41 @@ jobs:
       - run: node --test test/managed-decompiler.test.js
         env:
           REX_MANAGED_TEST: '1'
+  platform-acceptance:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --include=optional --no-audit --no-fund
+      - name: Compile tracked native helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            count=0
+            while IFS= read -r file; do
+              swiftc -typecheck "$file"
+              count=$((count+1))
+            done < <(git ls-files '*.swift')
+            test "$count" -gt 0
+          else
+            python -m pip install pywinauto pillow
+            python -c "import pywinauto; from PIL import ImageGrab"
+            git ls-files '*.py' | while IFS= read -r file; do python -m py_compile "$file"; done
+          fi
+      - name: Native bridge regression tests
+        shell: bash
+        run: |
+          git ls-files 'test/*native*test.js' 'test/*windows*test.js' | while IFS= read -r file; do node --test "$file" || exit 1; done
