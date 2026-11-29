@@ -1,0 +1,45 @@
+{
+  "target": {
+    "schemaVersion": 1,
+    "scenarios": [
+      {
+        "id": "cli",
+        "required": [
+          "io"
+        ],
+        "observations": {
+          "io": {
+            "schemaVersion": 1,
+            "cases": [
+              {
+                "id": "one",
+                "input": "x",
+                "status": "observed",
+                "output": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "1",
+      "claim": "format",
+      "provider": "fixture",
+      "source": "r",
+      "artifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "observed",
+      "value": "ELF"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "home",
+      "action": "open",
+      "status": "observed",
+      "to": "home"
+    }
+  ]
+}

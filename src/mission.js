@@ -5,6 +5,7 @@ import {explorationPlan} from "./explorer.js";
 
 export function missionPlan(policy,input,previous=null){
   if(!policy||policy.schemaVersion!==1||!policy.reference||!input||!input.target)throw TypeError("Invalid mission policy or observations");
+  if(Object.keys(input).some(k=>!["target","evidence","transitions"].includes(k)))throw TypeError("Unknown mission observation field");
   const baseline=verifyContract(policy.reference,policy.reference);
   if(!baseline.pass)throw Error("Approved reference has unresolved observations");
   const correction=correctionPlan(policy.reference,previous?.target??null,input.target);

@@ -54,3 +54,20 @@ test("tampered last input rejected",()=>withDir(async dir=>{
   s.last.input.target=target(1);await writeFile(path,JSON.stringify(s));
   await assert.rejects(missionStatus(dir),/integrity/);
 }));
+test("previous captured target cannot be changed silently",()=>withDir(async dir=>{
+  await initMission(dir,base);await recordMission(dir,{target:target(0)});await recordMission(dir,{target:target(1)});
+  const path=join(dir,"state.json"),state=JSON.parse(await readFile(path,"utf8"));
+  state.last.previous.target=target(2);await writeFile(path,JSON.stringify(state));
+  await assert.rejects(missionStatus(dir),/Previous target integrity/);
+}));
+test("reordering object keys does not avoid the stall limit",()=>withDir(async dir=>{
+  await initMission(dir,full,{stallLimit:1});
+  const first={...good,target:target(0)};await recordMission(dir,first);
+  const reordered={transitions:first.transitions,evidence:first.evidence,target:first.target};
+  assert.equal((await recordMission(dir,reordered)).decision,"stop");
+}));
+test("initial status provides concrete next observations",()=>withDir(async dir=>{
+  await initMission(dir,full);const r=await missionStatus(dir);
+  assert.equal(r.pass,false);assert.ok(r.tasks.some(t=>t.category==="contract"));assert.ok(r.tasks.some(t=>t.category==="evidence"));assert.ok(r.tasks.some(t=>t.category==="exploration"));
+}));
+test("irrelevant observation fields rejected",()=>assert.throws(()=>missionPlan(base,{target:target(1),nonce:123}),/Unknown mission/));

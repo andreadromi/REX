@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "reference": {
+    "schemaVersion": 1,
+    "scenarios": [
+      {
+        "id": "cli",
+        "required": [
+          "io"
+        ],
+        "observations": {
+          "io": {
+            "schemaVersion": 1,
+            "cases": [
+              {
+                "id": "one",
+                "input": "x",
+                "status": "observed",
+                "output": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "evidence": {
+    "artifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "required": [
+      "format"
+    ]
+  },
+  "exploration": {
+    "start": "home",
+    "states": [
+      {
+        "id": "home",
+        "actions": [
+          {
+            "id": "open",
+            "approved": true
+          }
+        ]
+      }
+    ]
+  }
+}

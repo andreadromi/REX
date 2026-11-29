@@ -34,3 +34,5 @@ Design DNA: nine synchronous token-profile and distribution tests passed in isol
 Deep Intelligence evidence fusion: ten synchronous cases passed in isolated JavaScript. No independent source authentication or automatic provider execution has been demonstrated.
 
 Mission planner: seven new synchronous cross-component tests passed in isolated JavaScript; filesystem session tests committed, Node execution pending.
+
+Mission workflow: 17/17 passed in Node.js 22.16.0 against actual filesystem state, including integrity of the previous target, canonical object-key stall detection and initial task output. Scope: mission modules and their dependencies only; no MCP transport or real app test claimed.

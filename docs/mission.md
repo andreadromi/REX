@@ -12,4 +12,15 @@ Create the parent directory first. Each step evaluates the same policy, checks c
 
 A digest detects accidental policy or last input changes; it does not authenticate measurements, resist an adversary who rewrites the state and hashes, or guarantee durability across a power loss. Treat the directory as private and trusted; remove stale lock files only after confirming the writer is no longer active. No network calls, shell execution, automatic editing, or native capture is performed. The agent must collect authorized observations. MCP rex_mission_plan is stateless and cannot certify a persisted session.
 
-Seven planner tests passed in isolated JavaScript; six filesystem integration tests are included and await actual Node execution.
+Seventeen tests passed in Node.js 22.16.0, including actual filesystem persistence and lock contention. The tested files and their dependencies match the Git tree. Previous target integrity is checked, JSON object-key ordering does not reset the identical-input stall counter, and initial status returns concrete tasks. State schema 2 is incompatible with the earlier experimental schema 1; initialize a new approved mission. Array ordering and changing observations may still defeat identical-input detection; the absolute attempt budget remains enforced.
+
+## Synthetic example
+
+```sh
+mkdir -p .rex
+node src/cli.js mission-init .rex/example examples/mission-policy.json
+node src/cli.js mission-status .rex/example
+node src/cli.js mission-step .rex/example examples/mission-observations.json
+```
+
+This is a deliberately synthetic fixture, not a real artifact analysis. CLI and MCP transports still require separate integration testing.

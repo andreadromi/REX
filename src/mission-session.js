@@ -4,6 +4,9 @@ import {createHash,randomUUID} from "node:crypto";
 import {missionPlan} from "./mission.js";
 const maxBytes=4*1024*1024;
 const hash=s=>createHash("sha256").update(s).digest("hex");
+const canonical=value=>JSON.stringify(value,(_key,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+const fingerprint=value=>hash(canonical(value));
+const isHash=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
 function encode(value){const s=JSON.stringify(value);if(typeof s!=="string"||Buffer.byteLength(s)>maxBytes)throw Error("Mission document exceeds byte limit");return s;}
 async function load(path){
   const info=await stat(path);if(!info.isFile()||info.size>maxBytes)throw Error("Invalid or oversized mission document");
@@ -23,23 +26,25 @@ export async function initMission(dir,policy,{maxAttempts=12,stallLimit=3}={}){
   await mkdir(dir,{recursive:false,mode:0o700});
   await writeFile(join(dir,"policy.json"),encode(policy),{flag:"wx",mode:0o400});
   await writeFile(join(dir,"manifest.json"),encode(manifest),{flag:"wx",mode:0o400});
-  await atomic(join(dir,"state.json"),{schemaVersion:1,history:[],last:null});
+  await atomic(join(dir,"state.json"),{schemaVersion:2,history:[],last:null});
   return manifest;
 }
 async function inspect(dir){
   const policy=await load(join(dir,"policy.json")),manifest=await load(join(dir,"manifest.json")),state=await load(join(dir,"state.json"));
   if(manifest.schemaVersion!==1||hash(encode(policy))!==manifest.policyHash)throw Error("Mission policy integrity check failed");
   limits(manifest.maxAttempts,manifest.stallLimit);
-  if(state.schemaVersion!==1||!Array.isArray(state.history)||state.history.length>manifest.maxAttempts||!state.history.every((h,i)=>h&&h.attempt===i+1&&typeof h.inputHash==="string"&&/^[a-f0-9]{64}$/.test(h.inputHash)))throw Error("Invalid mission history");
+  if(state.schemaVersion!==2||!Array.isArray(state.history)||state.history.length>manifest.maxAttempts||!state.history.every((h,i)=>h&&h.attempt===i+1&&isHash(h.inputHash)&&isHash(h.fingerprint)&&isHash(h.targetHash)))throw Error("Invalid or unsupported mission history; initialize a new mission for older formats");
   if(state.history.length===0?state.last!==null:!state.last||hash(encode(state.last.input))!==state.history.at(-1).inputHash)throw Error("Mission history integrity check failed");
+  if(state.last&&(fingerprint(state.last.input)!==state.history.at(-1).fingerprint||hash(encode(state.last.input.target))!==state.history.at(-1).targetHash))throw Error("Mission history integrity check failed");
+  if(state.history.length===1&&state.last.previous!==null||state.history.length>1&&(!state.last.previous||hash(encode(state.last.previous.target))!==state.history.at(-2).targetHash))throw Error("Previous target integrity check failed");
   return {policy,manifest,state};
 }
 function outcome(policy,state,manifest){
-  if(!state.last)return {decision:"collect_evidence",attempt:0,pass:false,tasks:[],scope:"No recorded observations"};
+  if(!state.last)return {...missionPlan(policy,{target:{schemaVersion:1,scenarios:[]}}),decision:"collect_evidence",attempt:0,pass:false,policyHash:manifest.policyHash};
   // Recompute the decision from measurements, not saved agent pass flags.
   const result=missionPlan(policy,state.last.input,state.last.previous);
   const h=state.history;
-  let repeats=0;for(let i=h.length-1;i>0&&h[i].inputHash===h[i-1].inputHash;i--)repeats++;
+  let repeats=0;for(let i=h.length-1;i>0&&h[i].fingerprint===h[i-1].fingerprint;i--)repeats++;
   const stop=!result.pass&&(h.length>=manifest.maxAttempts||repeats>=manifest.stallLimit);
   return {...result,decision:stop?"stop":result.decision,reason:stop?(h.length>=manifest.maxAttempts?"Attempt budget exhausted":"Repeated identical observations"):"",attempt:h.length,policyHash:manifest.policyHash};
 }
@@ -58,8 +63,8 @@ export async function recordMission(dir,input){
     const previous=state.last?{target:state.last.input.target}:null;
     // Validate current data before updating durable history.
     const result=missionPlan(policy,input,previous);
-    const entry={attempt:state.history.length+1,inputHash:hash(encode(input))};
-    const next={schemaVersion:1,history:[...state.history,entry],last:{input,previous}};
+    const entry={attempt:state.history.length+1,inputHash:hash(encode(input)),fingerprint:fingerprint(input),targetHash:hash(encode(input.target))};
+    const next={schemaVersion:2,history:[...state.history,entry],last:{input,previous}};
     const response=outcome(policy,next,manifest);
     if(response.pass!==result.pass)throw Error("Mission evaluation is inconsistent");
     await atomic(join(dir,"state.json"),next);
