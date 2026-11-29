@@ -1,0 +1,19 @@
+{
+  "url": "http://localhost:3000",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "states": [
+    {
+      "id": "home",
+      "path": "/",
+      "elements": {
+        "main": "main"
+      },
+      "visibleChecks": {
+        "mainVisible": "main"
+      }
+    }
+  ]
+}
