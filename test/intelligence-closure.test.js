@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {fuseEvidence} from "../src/fusion.js";
+import {evidence} from "../src/intelligence.js";
+import {architecture} from "../src/architecture.js";
+import {architectureMap} from "../src/architecture-map.js";
+import {designDiff} from "../src/design.js";
+const sha="a".repeat(64),doc=value=>({schemaVersion:1,artifactSha256:sha,required:["format"],observations:[{id:"one",claim:"format",provider:"fixture",source:"source",artifactSha256:sha,status:"observed",value}]});
+test("fusion refuses non-JSON objects, sparse arrays and oversized keys",()=>{for(const value of [new Date(),new Map(),Array(2),{["x".repeat(4097)]:1}])assert.throws(()=>fuseEvidence(doc(value)),/Invalid/);assert.equal(fuseEvidence(doc({a:[1,null,true]})).allRequiredReported,true);});
+test("fusion enforces aggregate UTF-8 value budget before building giant strings",()=>{const leaf="é".repeat(4096),branch=Array(1000).fill(leaf);assert.throws(()=>fuseEvidence(doc([branch,branch])),/size exceeds limit/);});
+test("unknown evidence propagates through observed dependency chains",()=>{const records=[{id:"c",claim:"conclusion",status:"observed",sources:["report"],dependsOn:["b"]},{id:"b",claim:"derived",status:"observed",sources:["report"],dependsOn:["a"]},{id:"a",claim:"missing",status:"unknown",sources:[]},{id:"d",claim:"independent",status:"observed",sources:["fixture"]}];assert.deepEqual(evidence(records).unresolved,["a","b","c"]);records[2].status="observed";records[2].sources=["fixture"];assert.deepEqual(evidence(records).unresolved,[]);});
+const graph={schemaVersion:1,producer:"Ghidra RexExport",program:{name:"fixture",language:"x86",format:"ELF",sha256:sha},truncated:false,functions:[{id:"a",name:"main",external:false},{id:"b",name:"helper",external:false}],calls:[{from:"a",to:"b"}]};
+test("architecture rejects misleading metadata instead of coercing flags",()=>{for(const patch of [{producer:""},{truncated:"false"},{functions:[{id:"a",name:"main",external:"true"}]},{functions:[{id:"a".repeat(1025),name:"main"}]}])assert.throws(()=>architecture({...graph,...patch}),/Invalid/);assert.equal(architectureMap(graph,{expectedSha256:sha,focus:"a"}).focus.reachableCallees.total,1);});
+const snapshot={schemaVersion:1,unit:"css-px",states:[{id:"home",elements:[{id:"a",role:"button",style:{color:"red"}}]}]};
+test("design cannot pass with extra unmeasured controls or missing style coverage",()=>{const target=structuredClone(snapshot);target.states[0].elements.push({id:"b",role:"button",style:{}});const r=designDiff(snapshot,target);assert.equal(r.pass,false);assert.equal(r.unmeasured.target,1);assert.ok(r.differences.some(d=>d.status==="role_count_changed"));assert.equal(designDiff(target,target).pass,false);assert.equal(designDiff(snapshot,snapshot).pass,true);});

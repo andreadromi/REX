@@ -73,5 +73,7 @@ export function evidence(items){
     const n=pending.get(id)-1;pending.set(id,n);if(n===0)queue.push(id);
   }
   if(queue.length!==out.length)throw TypeError("Cyclic evidence dependency");
-  return {records:out.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),unresolved:out.filter(x=>x.status!=="observed").map(x=>x.id).sort(),scope:"provenance labels are supplied by caller; not independent proof"};
+  const byId=new Map(out.map(x=>[x.id,x])),unresolved=new Set();
+  for(const id of queue){const x=byId.get(id);if(x.status!=="observed"||x.dependsOn.some(d=>unresolved.has(d)))unresolved.add(id);}
+  return {records:out.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),unresolved:[...unresolved].sort(),scope:"caller-supplied provenance; unresolved dependencies propagate; not independent proof"};
 }

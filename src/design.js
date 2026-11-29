@@ -10,16 +10,17 @@ export function designProfile(snapshot){
     for(const e of state.elements){
       if(!e||typeof e.id!=="string"||!e.id||elementIds.has(e.id)||typeof e.role!=="string"||!e.role||!e.style||typeof e.style!=="object"||Array.isArray(e.style))throw TypeError("Invalid design element");
       if(++elements>50000)throw RangeError("Design element limit exceeded");
-      elementIds.add(e.id);if(!roles.has(e.role))roles.set(e.role,{count:0,properties:new Map()});const r=roles.get(e.role);r.count++;
+      elementIds.add(e.id);if(!roles.has(e.role))roles.set(e.role,{count:0,properties:new Map()});const r=roles.get(e.role);r.count++;let measured=false;
       for(const [p,v] of Object.entries(e.style)){
         if(!allowed.has(p))continue;
         if(!(typeof v==="string"&&v.length<=2048||typeof v==="number"&&Number.isFinite(v)))throw TypeError("Invalid measured design token");
-        record(properties,p,v);record(r.properties,p,v);measurements++;
+        record(properties,p,v);record(r.properties,p,v);measurements++;measured=true;
       }
+      if(!measured)r.unmeasured=(r.unmeasured??0)+1;
     }
   }
   const summarize=(map)=>[...map].sort(([a],[b])=>lex(a,b)).map(([property,bucket])=>({property,observations:[...bucket.values()].reduce((n,x)=>n+x.count,0),tokens:[...bucket.values()].sort((a,b)=>b.count-a.count||lex(JSON.stringify(a.value),JSON.stringify(b.value)))}));
-  return {schemaVersion:1,unit:snapshot.unit,elements,measurements,properties:summarize(properties),roles:[...roles].sort(([a],[b])=>lex(a,b)).map(([role,r])=>({role,elements:r.count,properties:summarize(r.properties)})),scope:"distribution of supplied measured design properties; unobserved styles, rendering and artistic quality are not inferred"};
+  return {schemaVersion:1,unit:snapshot.unit,elements,measurements,properties:summarize(properties),roles:[...roles].sort(([a],[b])=>lex(a,b)).map(([role,r])=>({role,elements:r.count,unmeasured:r.unmeasured??0,properties:summarize(r.properties)})),scope:"distribution of supplied measured design properties; unobserved styles, rendering and artistic quality are not inferred"};
 }
 
 export function designDiff(reference,target,{limit=30}={}){
@@ -37,6 +38,12 @@ export function designDiff(reference,target,{limit=30}={}){
       if(n!==m)differences.push({role:(expected??actual).role,property:(expected??actual).property,value:(aa.get(v)??bb.get(v)).value,referenceCount:n,targetCount:m,status:!actual?"missing_measurement":!expected?"unexpected_measurement":n===0?"unexpected_token":m===0?"missing_token":"frequency_changed"});
     }
   }
-  const pass=a.measurements>0&&b.measurements>0&&differences.length===0;
-  return {pass,referenceMeasurements:a.measurements,targetMeasurements:b.measurements,remaining:differences.length,differences:differences.slice(0,limit),scope:"exact measured token distributions by role only; use Fidelity Core and pixel checks for element alignment and rendering"};
+  const roleA=new Map(a.roles.map(r=>[r.role,r])),roleB=new Map(b.roles.map(r=>[r.role,r]));
+  for(const role of [...new Set([...roleA.keys(),...roleB.keys()])].sort()){
+    const expected=roleA.get(role),actual=roleB.get(role),n=expected?.elements??0,m=actual?.elements??0;
+    if(n!==m)differences.push({role,property:"elementCount",referenceCount:n,targetCount:m,status:"role_count_changed"});
+  }
+  const unmeasured={reference:a.roles.reduce((n,r)=>n+r.unmeasured,0),target:b.roles.reduce((n,r)=>n+r.unmeasured,0)};
+  const pass=a.measurements>0&&b.measurements>0&&unmeasured.reference===0&&unmeasured.target===0&&differences.length===0;
+  return {pass,unmeasured,referenceMeasurements:a.measurements,targetMeasurements:b.measurements,remaining:differences.length,differences:differences.slice(0,limit),scope:"exact measured token distributions and element counts by role; elements without measurements prevent passing; use Fidelity Core and pixel checks for element alignment and rendering"};
 }

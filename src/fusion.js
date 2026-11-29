@@ -2,20 +2,30 @@ export function fuseEvidence(doc){
   const sha=v=>typeof v==="string"&&/^[a-f0-9]{64}$/i.test(v);
   const id=v=>typeof v==="string"&&v.length>0&&v.length<=256;
   if(!doc||doc.schemaVersion!==1||!sha(doc.artifactSha256)||!Array.isArray(doc.observations)||doc.observations.length>20000||!Array.isArray(doc.required)||!doc.required.length||doc.required.length>2000||!doc.required.every(id)||new Set(doc.required).size!==doc.required.length)throw TypeError("Invalid evidence fusion document");
+  // Count serialized bytes incrementally, before assembling large nested values.
+  let size=0;
+  const charge=s=>{size+=Buffer.byteLength(s);if(size>16000000)throw RangeError("Evidence size exceeds limit");return s;};
   const canonical=(v,depth=0)=>{
     if(depth>20)throw RangeError("Evidence nesting exceeds limit");
-    if(v===null||typeof v==="boolean"||typeof v==="number"&&Number.isFinite(v)||typeof v==="string"&&v.length<=4096)return JSON.stringify(v);
-    if(Array.isArray(v)&&v.length<=1000)return "["+v.map(x=>canonical(x,depth+1)).join(",")+"]";
-    if(v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length<=1000)return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canonical(v[k],depth+1)).join(",")+"}";
+    if(v===null||typeof v==="boolean"||typeof v==="number"&&Number.isFinite(v)||typeof v==="string"&&v.length<=4096)return charge(JSON.stringify(v));
+    if(Array.isArray(v)&&v.length<=1000){
+      charge("[]");const parts=[];
+      for(let i=0;i<v.length;i++){if(!Object.hasOwn(v,i))throw TypeError("Invalid sparse evidence array");if(i)charge(",");parts.push(canonical(v[i],depth+1));}
+      return "["+parts.join(",")+"]";
+    }
+    if(v&&typeof v==="object"&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null)){
+      const keys=Object.keys(v).sort();if(keys.length>1000||keys.some(k=>k.length>4096))throw TypeError("Invalid evidence object keys");
+      charge("{}");const parts=[];
+      for(const k of keys){if(parts.length)charge(",");parts.push(charge(JSON.stringify(k)+":")+canonical(v[k],depth+1));}
+      return "{"+parts.join(",")+"}";
+    }
     throw TypeError("Invalid evidence value");
   };
   const groups=new Map(),ids=new Set(),scope=doc.artifactSha256.toLowerCase();
-  let size=0;
   for(const o of doc.observations){
     if(!o||!id(o.id)||ids.has(o.id)||!id(o.claim)||!id(o.provider)||!id(o.source)||!sha(o.artifactSha256)||o.artifactSha256.toLowerCase()!==scope||!["observed","inferred","unknown"].includes(o.status))throw TypeError("Invalid or out-of-scope observation");
     if(o.status==="unknown"&&Object.hasOwn(o,"value"))throw TypeError("Unknown evidence cannot assert a value");
     const key=o.status==="unknown"?null:canonical(o.value);
-    if(key!==null&&(size+=key.length)>16000000)throw RangeError("Evidence size exceeds limit");
     ids.add(o.id);if(!groups.has(o.claim))groups.set(o.claim,[]);groups.get(o.claim).push({...o,key});
   }
   const claims=[];
