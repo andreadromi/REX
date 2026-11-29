@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {windowsWindowBundle,windowsWindowDocument} from "../src/windows-window.js";
+import {verifyContract} from "../src/contract.js";
+import {encodePixels} from "../src/pixel-codec.js";
+const bounds={x:-20,y:10,width:4,height:4};
+const report={schemaVersion:1,provider:"windows-uia",pid:8,windowId:"4294967297",truncated:false,bounds,elements:[{id:"w",role:"Window",bounds:{x:0,y:0,width:4,height:4},enabled:true},{id:"w/0",role:"Button",bounds:{x:1,y:1,width:2,height:2},enabled:true}]};
+const image={width:4,height:4,data:new Uint8Array(64)};
+const spec={pid:8,windowId:report.windowId,before:report,after:report,image,excludedKinds:["interaction","animation"]};
+test("Windows physical pixels stay distinct and produce approved-scope draft",()=>{const r=windowsWindowBundle(spec);assert.equal(r.goal.readyForApproval,true);assert.equal(r.goal.approvalRequired,true);assert.equal(r.bundle.snapshot.unit,"device-px");assert.equal(r.capture.windowId,"4294967297");assert.equal(windowsWindowDocument({...spec,image:encodePixels(image)}).goal.readyForApproval,true);});
+test("motion and interaction remain required unless explicitly excluded",()=>{assert.equal(windowsWindowBundle({...spec,excludedKinds:[]}).goal.readyForApproval,false);});
+test("wrong ownership, truncated inventory and duplicate IDs rejected",()=>{assert.throws(()=>windowsWindowBundle({...spec,after:{...report,pid:9}}),/mismatched/);assert.throws(()=>windowsWindowBundle({...spec,before:{...report,truncated:true}}),/truncated/);assert.throws(()=>windowsWindowBundle({...spec,before:{...report,elements:[...report.elements,report.elements[0]]}}),/duplicate/);});
+test("changed controls, changed location and incorrect image dimensions reject",()=>{const other=structuredClone(report);other.elements[1].enabled=false;assert.throws(()=>windowsWindowBundle({...spec,after:other}),/changed/);assert.throws(()=>windowsWindowBundle({...spec,after:{...report,bounds:{...bounds,x:0}}}),/changed/);assert.throws(()=>windowsWindowBundle({...spec,image:{...image,width:2}}),/dimensions/);});
+test("visual and enabled state discrepancies fail measured contract",()=>{const a=windowsWindowBundle(spec),other=structuredClone(report);other.elements[1].enabled=false;const b=windowsWindowBundle({...spec,before:other,after:other}),c=windowsWindowBundle({...spec,image:{...image,data:new Uint8Array(64).fill(255)}});assert.equal(verifyContract(a.goal.policy.reference,a.target).pass,true);assert.equal(verifyContract(a.goal.policy.reference,b.target).pass,false);assert.equal(verifyContract(a.goal.policy.reference,c.target).pass,false);});

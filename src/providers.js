@@ -36,7 +36,7 @@ export function providers(descriptor,available=[]){
     {id:"rex-io",targets:["cli","api","file","game"],operations:["supplied input/output fixture comparison"],integration:"implemented",requires:null},
     {id:"jadx",targets:["android"],operations:["bounded local decompiler orchestration","generated Java inventory"],integration:"experimental",requires:"jadx"},
     {id:"ilspy",targets:["dotnet"],operations:["bounded local decompiler orchestration","generated C# inventory"],integration:"experimental",requires:"ilspy"},
-    {id:"pywinauto",targets:["windows-ui"],operations:["Windows accessibility capture"],integration:"planned",requires:"pywinauto"},
+    {id:"pywinauto",targets:["windows-ui"],operations:["selected-window UIA inventory","physical pixel goal bridge"],integration:"experimental",requires:"pywinauto"},
     {id:"lief",targets:["native"],operations:["executable structure"],integration:"planned",requires:"lief"},
     {id:"linux-accessibility",targets:["linux-ui"],operations:["accessibility capture"],integration:"planned",requires:"at-spi"},
     {id:"electron-package",targets:["electron"],operations:["authorized package inventory"],integration:"planned",requires:"asar"}

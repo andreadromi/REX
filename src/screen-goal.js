@@ -16,7 +16,7 @@ export function screenInventory(snapshot,images,{kind="web",excludedKinds=[],add
     if(!safeId(s.id))throw Error("Invalid state ID");
     const image=byId.get(s.id),observations={snapshot:{schemaVersion:1,unit:snapshot.unit,states:[s]}};
     if(image){
-      if(snapshot.unit==="css-px"&&(image.width!==s.viewport.width||image.height!==s.viewport.height))throw Error("Image dimensions differ from captured viewport");
+      if(["css-px","device-px"].includes(snapshot.unit)&&(image.width!==s.viewport.width||image.height!==s.viewport.height))throw Error("Image dimensions differ from captured viewport");
       observations.pixels=encodePixels(image);
       byId.delete(s.id);
     }

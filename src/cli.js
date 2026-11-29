@@ -27,6 +27,7 @@ import {doctor,prepareAgent} from "./setup.js";
 import {compileGoal} from "./auto-goal.js";
 import {screenBundle} from "./screen-goal.js";
 import {nativeWindowBundle} from "./native-window.js";
+import {windowsWindowDocument} from "./windows-window.js";
 import {nativeWindowFiles} from "./native-window-files.js";
 import {decodePixels} from "./pixel-codec.js";
 import {explorationGoal} from "./exploration-goal.js";
@@ -65,6 +66,7 @@ const help=`REX — agent-native fidelity layer
   compile-goal <reference-inventory.json>
   screen-bundle <screen-bundle.json>
   native-window-bundle <native-measurements.json>
+  windows-window-bundle <windows-measurements.json>
   native-window-files <approved-native-file-spec.json>
   exploration-goal <screen-bundle.json> <exploration-report.json>
   propose-exploration <elements.json>
@@ -111,7 +113,7 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={"managed-evidence":2,"managed-decompile":1,"ghidra-headless":1,"elf-dependency-graph":1,"elf-dependency-evidence":1,"elf-dependencies":1,"elf-symbols":2,"native-window-files":1,"native-window-bundle":1,"draft-web-mission":1,"capture-web-mission-step":3,"motion-profile":2,"capture-motion":1,"capture-exploration":1,"propose-exploration":1,"discover-web":1,"exploration-goal":2,"screen-bundle":1,"capture-goal":1,"capture-mission-step":4,"compile-goal":1,"next-iteration":1,"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={"windows-window-bundle":1,"managed-evidence":2,"managed-decompile":1,"ghidra-headless":1,"elf-dependency-graph":1,"elf-dependency-evidence":1,"elf-dependencies":1,"elf-symbols":2,"native-window-files":1,"native-window-bundle":1,"draft-web-mission":1,"capture-web-mission-step":3,"motion-profile":2,"capture-motion":1,"capture-exploration":1,"propose-exploration":1,"discover-web":1,"exploration-goal":2,"screen-bundle":1,"capture-goal":1,"capture-mission-step":4,"compile-goal":1,"next-iteration":1,"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
@@ -146,6 +148,7 @@ try{
       case "discover-web":result=await discoverLocalWeb(await load(a));break;
       case "exploration-goal":result=explorationGoal(await load(a),await load(b));break;
       case "native-window-files":result=await nativeWindowFiles(await load(a));break;
+      case "windows-window-bundle":result=windowsWindowDocument(await load(a));break;
       case "native-window-bundle":{const input=await load(a);result=nativeWindowBundle({...input,image:decodePixels(input.image)});break;}
       case "screen-bundle":result=screenBundle(await load(a));break;
       case "compile-goal":result=compileGoal(await load(a));break;

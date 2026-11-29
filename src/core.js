@@ -21,7 +21,7 @@ export function compare(reference, target, options = {}) {
     return map;
   };
   const validate = (snap,label) => {
-    if (!obj(snap) || snap.schemaVersion !== 1 || !["css-px","pt"].includes(snap.unit)) fail(label+" requires schemaVersion 1 and unit css-px or pt");
+    if (!obj(snap) || snap.schemaVersion !== 1 || !["css-px","pt","device-px"].includes(snap.unit)) fail(label+" requires schemaVersion 1 and unit css-px, device-px or pt");
     const states = indexed(snap.states,label+".states");
     for (const [id,s] of states) {
       const p=label+".states."+id;

@@ -108,3 +108,5 @@ Decompilation mission evidence: selected suite 27/27 passed in Node.js 22.16.0, 
 Managed decompiler adapters: 5/5 focused tests passed on Node.js 22.16.0, exercising real temporary files, symlink refusal, source budgets and subprocesses with synthetic JADX and ILSpy launchers. Real engines were unavailable; input fixtures are synthetic headers, not real managed applications. CLI wiring not exercised.
 
 Managed source evidence: selected managed adapter/evidence suite 8/8 passed in actual Node 22.16.0, including three new digest, missing-path and malformed-record tests. Exact new source/test and fusion blobs checked. Actual decompiler engines, CLI and MCP transport remain unvalidated.
+
+Windows window bridge: 13/13 selected native window tests passed in Node.js 22.16.0 (5 new cases and 8 prior macOS bridge cases). Python capture helper passed py_compile on Linux, not actual Windows UIA execution. Synthetic physical-pixel and enabled-state fixtures; no automated screenshot capture or live Windows validation. Tested JS and Python blobs verified before commit. CLI wiring remains untested.
