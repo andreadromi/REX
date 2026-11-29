@@ -48,3 +48,5 @@ Built-in ELF: 7/7 Node.js 22.16.0 tests passed on Linux, including an actual com
 Built-in thin Mach-O: 5/5 Node.js tests passed, including real ARM64 and x86_64 cross-compiled Apple object files compared with LLVM section listings; no macOS execution, universal binary or full linked app validation claimed.
 
 Unified native parser: 5/5 Node.js tests passed on Linux, including real cross-compiled PE and assembled universal Mach-O fixtures compared to LLVM. No runtime or decompilation claim.
+
+Native evidence bridge: combined 8/8 new native and bridge tests passed in Node 22 on Linux, including compiled PE, ELF and universal Mach-O fixtures. Exact source blob hashes checked. CLI transport remains untested in this run.
