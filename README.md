@@ -2,7 +2,7 @@
 
 **An agent-native evidence and fidelity engine.** REX is a component for AI coding agents, not a desktop app. It helps maintain a measurable reference, reduce design drift, and keep corrections grounded in observed evidence.
 
-Development prototype **0.3.0**. Private repository; public release and license review pending.
+Development prototype **0.4.0**. Private repository; public release and license review pending.
 
 ## Implemented components
 
@@ -56,7 +56,7 @@ Other commands: `pixels` compares two PNGs; `motion` compares arrays of {t,value
 
 ## Agent integration
 
-Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides seventeen local tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
+Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides eighteen local tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
 
 ## Development priorities
 
@@ -108,3 +108,7 @@ The core CLI uses Node.js built-ins; install only the MCP SDK using `npm install
 ## Deep Intelligence — evidence fusion
 
 `rex_fuse` or `node src/cli.js fuse examples/fusion.json` combines caller-supplied artifact-scoped observations, preserves conflicts, and identifies unresolved required claims. It does not independently verify sources or invoke external providers. See [evidence fusion](docs/fusion.md).
+
+## Persistent mission
+
+Use `mission-init`, `mission-step` and `mission-status` to keep an approved reference contract, optional evidence requirements and finite exploration scope fixed across attempts. See [mission workflow](docs/mission.md). The MCP planning tool is stateless and does not perform file writes or agent actions.

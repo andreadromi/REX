@@ -18,6 +18,7 @@ import {exploreWeb} from "./web-explorer.js";
 import {designProfile,designDiff} from "./design.js";
 import {fuseEvidence} from "./fusion.js";
 import {correctionPlan} from "./correction.js";
+import {initMission,recordMission,missionStatus} from "./mission-session.js";
 const help=`REX — agent-native fidelity layer
   compare|direct|gate <reference.json> <target.json>
   drift <reference.json> <previous.json> <target.json>
@@ -28,6 +29,9 @@ const help=`REX — agent-native fidelity layer
   motion|behavior <reference.json> <target.json>
   evidence <records.json>
   fuse <observations.json>
+  mission-init <new-dir> <policy.json>
+  mission-step <dir> <observations.json>
+  mission-status <dir>
   director <history.json>
   explore <model.json>
   explore-web <approved-local-spec.json>
@@ -48,7 +52,7 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
@@ -68,6 +72,9 @@ try{
       case "design-diff":result=designDiff(await load(a),await load(b));break;
       case "explore-web":result=await exploreWeb(await load(a));break;
       case "explore":result=explorationPlan(await load(a));break;
+      case "mission-init":result=await initMission(a,await load(b));break;
+      case "mission-step":result=await recordMission(a,await load(b));break;
+      case "mission-status":result=await missionStatus(a);break;
       case "director":result=decide(await load(a));break;
       case "inspect":result=await inspectBinary(a);break;
       case "artifact":result=await inspectArtifact(a);break;
@@ -79,6 +86,6 @@ try{
       case "audit":result=auditResults(await load(a),await load(b));break;
     }
     console.log(JSON.stringify(result,null,2));
-    if(["gate","audit","contract","io"].includes(command)&&!result.pass||command==="session-check"&&result.decision.action!=="complete")process.exitCode=1;
+    if(["gate","audit","contract","io","mission-step","mission-status"].includes(command)&&!result.pass||command==="session-check"&&result.decision.action!=="complete")process.exitCode=1;
   }
 }catch(error){console.error("REX: "+error.message);process.exitCode=2;}

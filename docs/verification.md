@@ -32,3 +32,5 @@ Web explorer: Node.js 22 authorization test passed; real Chromium fixture test d
 Design DNA: nine synchronous token-profile and distribution tests passed in isolated JavaScript. No native material capture or artistic-quality benchmark is claimed.
 
 Deep Intelligence evidence fusion: ten synchronous cases passed in isolated JavaScript. No independent source authentication or automatic provider execution has been demonstrated.
+
+Mission planner: seven new synchronous cross-component tests passed in isolated JavaScript; filesystem session tests committed, Node execution pending.

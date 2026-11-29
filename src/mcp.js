@@ -14,13 +14,15 @@ import {explorationPlan} from "./explorer.js";
 import {correctionPlan} from "./correction.js";
 import {designProfile,designDiff} from "./design.js";
 import {fuseEvidence} from "./fusion.js";
+import {missionPlan} from "./mission.js";
 import {remoteGhidra,remoteConfig} from "./remote.js";
 import {readFile} from "node:fs/promises";
-const server=new Server({name:"rex-fidelity",version:"0.3.0"},{capabilities:{tools:{}}});
+const server=new Server({name:"rex-fidelity",version:"0.4.0"},{capabilities:{tools:{}}});
 const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
 const pair=(type)=>schema({reference:type,target:type,options:opts},["reference","target"]);
 const definitions=[
+  ["rex_mission_plan","Combine approved reference-contract, evidence and exploration requirements. Plans only; persistent sessions use local CLI.",schema({policy:object,input:object,previous:{type:["object","null"]}},["policy","input"]),a=>missionPlan(a.policy,a.input,a.previous)],
   ["rex_fuse","Group supplied artifact-scoped evidence, retain conflicting observations and prioritize unresolved claims.",schema({document:object},["document"]),a=>fuseEvidence(a.document)],
   ["rex_design_profile","Summarize measured design tokens by semantic role.",schema({snapshot:object},["snapshot"]),a=>designProfile(a.snapshot)],
   ["rex_design_diff","Compare measured design token distributions; missing observations do not certify parity.",pair(object),a=>designDiff(a.reference,a.target,a.options)],

@@ -1,0 +1,15 @@
+# Persistent mission (experimental)
+
+A mission policy contains schemaVersion=1, reference (a Reference Contract), optional evidence {artifactSha256,required} and optional exploration {start,states,maxDepth}. Supply observations as {target, evidence?, transitions?}. The latter two must be approved in the policy; all supplied data remains untrusted. The approved reference must pass its own required checks.
+
+```sh
+node src/cli.js mission-init .rex/mission policy.json
+node src/cli.js mission-step .rex/mission observations.json
+node src/cli.js mission-status .rex/mission
+```
+
+Create the parent directory first. Each step evaluates the same policy, checks current and previous target observations, and combines missing evidence, regression and exploration tasks. A passing contract alone is not enough if required evidence or exploration remains incomplete. The CLI records attempts under a single-writer lock and atomically replaces state; identical inputs consume budget and eventually stop. Default maximum is 12 attempts, with three consecutive identical replays after the first triggering a stop. A previously passing mission can record later regressions within the budget. Stop is terminal until a new approved mission is initialized. State and policy documents are limited to 4 MiB each; current and previous target data share that state limit.
+
+A digest detects accidental policy or last input changes; it does not authenticate measurements, resist an adversary who rewrites the state and hashes, or guarantee durability across a power loss. Treat the directory as private and trusted; remove stale lock files only after confirming the writer is no longer active. No network calls, shell execution, automatic editing, or native capture is performed. The agent must collect authorized observations. MCP rex_mission_plan is stateless and cannot certify a persisted session.
+
+Seven planner tests passed in isolated JavaScript; six filesystem integration tests are included and await actual Node execution.

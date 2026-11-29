@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {missionPlan} from "../src/mission.js";
+import {initMission,recordMission,missionStatus} from "../src/mission-session.js";
+import {mkdtemp,rm,writeFile,chmod,readFile,open} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+
+const target=v=>({schemaVersion:1,scenarios:[{id:"cli",required:["io"],observations:{io:{schemaVersion:1,cases:[{id:"one",input:"x",status:"observed",output:v}]}}}]});
+const sha="a".repeat(64);
+const base={schemaVersion:1,reference:target(1)};
+const full={...base,evidence:{artifactSha256:sha,required:["format"]},exploration:{start:"home",states:[{id:"home",actions:[{id:"open",approved:true}]}]}};
+const obs={id:"1",claim:"format",provider:"fixture",source:"r",artifactSha256:sha,status:"observed",value:"ELF"};
+const good={target:target(1),evidence:[obs],transitions:[{from:"home",action:"open",status:"observed",to:"home"}]};
+test("contract-only mission passes matching observations",()=>assert.equal(missionPlan(base,{target:target(1)}).pass,true));
+test("matching output alone cannot complete required evidence and exploration",()=>{const r=missionPlan(full,{target:target(1)});assert.equal(r.pass,false);assert.equal(r.decision,"collect_evidence");});
+test("complete only when all approved requirements pass",()=>assert.equal(missionPlan(full,good).pass,true));
+test("missing evidence and conflicting evidence fail",()=>{assert.equal(missionPlan(full,{...good,evidence:[]}).pass,false);assert.equal(missionPlan(full,{...good,evidence:[obs,{...obs,id:"2",value:"PE"}]}).pass,false);});
+test("regression triggers correction",()=>assert.equal(missionPlan(full,{...good,target:target(0)},good).decision,"repair_regression"));
+test("unapproved action not inserted into fixed exploration scope",()=>assert.throws(()=>missionPlan(full,{...good,transitions:[{from:"home",action:"other",status:"observed",to:"home"}]})));
+test("unapproved extra evidence rejected",()=>assert.throws(()=>missionPlan(base,{target:target(1),evidence:[]})));
+async function withDir(fn){const root=await mkdtemp(join(tmpdir(),"rex-mission-"));try{await fn(join(root,"mission"));}finally{await rm(root,{recursive:true,force:true});}}
+test("persistent mission resumes and detects regression",()=>withDir(async dir=>{
+  await initMission(dir,base);
+  assert.equal((await missionStatus(dir)).attempt,0);
+  assert.equal((await recordMission(dir,{target:target(0)})).pass,false);
+  assert.equal((await recordMission(dir,{target:target(1)})).pass,true);
+  assert.equal((await missionStatus(dir)).decision,"complete_within_scope");
+  assert.equal((await recordMission(dir,{target:target(0)})).decision,"repair_regression");
+}));
+test("explicit identical attempts stop within budget",()=>withDir(async dir=>{
+  await initMission(dir,base,{maxAttempts:5,stallLimit:2});
+  for(let i=0;i<2;i++)assert.equal((await recordMission(dir,{target:target(0)})).decision,"correct");
+  const stop=await recordMission(dir,{target:target(0)});
+  assert.equal(stop.decision,"stop");assert.equal(stop.attempt,3);
+  assert.equal((await recordMission(dir,{target:target(1)})).recorded,false);
+}));
+test("budget exhausted before unverified completion",()=>withDir(async dir=>{
+  await initMission(dir,base,{maxAttempts:1});
+  assert.equal((await recordMission(dir,{target:target(0)})).decision,"stop");
+}));
+test("policy edits and invalid history rejected",()=>withDir(async dir=>{
+  await initMission(dir,base);const p=join(dir,"policy.json");
+  await chmod(p,0o600);await writeFile(p,JSON.stringify({...base,reference:target(2)}));
+  await assert.rejects(missionStatus(dir),/integrity/);
+}));
+test("concurrent evaluation lock prevents another writer",()=>withDir(async dir=>{
+  await initMission(dir,base);const f=await open(join(dir,".mission.lock"),"wx");
+  try{await assert.rejects(recordMission(dir,{target:target(1)}),/locked/);}finally{await f.close();}
+}));
+test("tampered last input rejected",()=>withDir(async dir=>{
+  await initMission(dir,base);await recordMission(dir,{target:target(0)});
+  const path=join(dir,"state.json"),s=JSON.parse(await readFile(path,"utf8"));
+  s.last.input.target=target(1);await writeFile(path,JSON.stringify(s));
+  await assert.rejects(missionStatus(dir),/integrity/);
+}));
