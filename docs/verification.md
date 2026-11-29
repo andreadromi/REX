@@ -1,6 +1,6 @@
 # Verification
 
-Core, intelligence and audit pure logic cases were exercised during development (32 cases), plus two architecture checks. The committed Node test suite has not been run in a Node runtime yet. Session, web, PNG, MCP and macOS/Ghidra integration still need actual execution. No public benchmark or comparison against another tool has been established.
+The 34 existing synchronous logic tests passed again against the updated code in an isolated JavaScript runtime. Eight session and regression tests also passed in Node.js 22.16.0, including a 15,000-node evidence graph, extreme motion values, baseline integrity, stale history and explicit retry limits. The full Node test suite, browser/PNG, MCP and macOS/Ghidra integrations still need actual execution. No public benchmark or comparison against another tool has been established.
 
 ```sh
 npm install

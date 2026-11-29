@@ -31,7 +31,7 @@ try{
     switch(command){
       case "compare":case "direct":case "gate":{const r=compare(await load(a),await load(b));result=command==="direct"?direct(r):r;break;}
       case "session-init":result=await initialize(a,await load(b));break;
-      case "session-check":result=await evaluate(a,await load(b));break;
+      case "session-check":result=await evaluate(a,await load(b),{recordAttempt:true});break;
       case "capture-web":result=await captureWeb(await load(a),b);break;
       case "pixels":result=await comparePng(a,b);break;
       case "motion":result=motion(await load(a),await load(b));break;

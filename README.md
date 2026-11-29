@@ -36,7 +36,7 @@ node src/cli.js session-init .rex-session examples/reference.json
 node src/cli.js session-check .rex-session examples/target.json
 ```
 
-The example intentionally fails the gate. Reference files are written exclusively, with read-only permissions and a digest; this detects accidental changes, not malicious edits to both the baseline and manifest. Session history assumes a single writer.
+The example intentionally fails the gate. Reference files are written exclusively, with read-only permissions and a digest; this detects accidental changes, not malicious edits to both the baseline and manifest. Session history assumes a single writer. Each explicit CLI session-check records a correction attempt, even when the target is unchanged; passive hook checks are deduplicated. Invalid or inconsistent history is rejected.
 
 Optional dependencies: `npm install`; for browser capture, `npx playwright install chromium`. Run `node src/cli.js capture-web examples/web-capture.json output` against your authorized localhost app (adjust selectors first). Screenshots may contain visible data; do not publish captures containing personal or confidential information. Use dedicated test accounts and fixtures. Web capture does not automatically explore all states. It blocks cross-origin HTTP requests but is not a hostile-code sandbox.
 

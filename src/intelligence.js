@@ -16,10 +16,12 @@ export function motion(reference,target,{durationToleranceMs=24,valueTolerance=0
   const valid=t=>Array.isArray(t)&&t.length>=2&&t.length<=10000&&t.every((p,i)=>p&&Number.isFinite(p.t)&&Number.isFinite(p.value)&&(i?p.t>t[i-1].t:p.t===0));
   if(!valid(reference)||!valid(target)||![durationToleranceMs,valueTolerance].every(x=>Number.isFinite(x)&&x>=0))throw TypeError("Invalid motion trace or tolerances");
   const rd=reference.at(-1).t,td=target.at(-1).t;
-  const interpolate=(trace,t)=>{let lo=0,hi=trace.length-1;while(hi-lo>1){let m=(lo+hi)>>1;if(trace[m].t<=t)lo=m;else hi=m;}let a=trace[lo],b=trace[hi];return a.value+(b.value-a.value)*(t-a.t)/(b.t-a.t);};
+  const interpolate=(trace,t)=>{let lo=0,hi=trace.length-1;while(hi-lo>1){let m=(lo+hi)>>1;if(trace[m].t<=t)lo=m;else hi=m;}let a=trace[lo],b=trace[hi];const f=Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t)));return a.value*(1-f)+b.value*f;};
   const samples=[...new Set([0,1,...reference.map(x=>x.t/rd),...target.map(x=>x.t/td)])].sort((a,b)=>a-b);
-  let max=0,squared=0;for(const p of samples){const d=Math.abs(interpolate(reference,p*rd)-interpolate(target,p*td));max=Math.max(max,d);squared+=d*d;}
-  return {pass:Math.abs(rd-td)<=durationToleranceMs&&max<=valueTolerance,referenceDurationMs:rd,targetDurationMs:td,maxValueDifference:max,rmsValueDifference:Math.sqrt(squared/samples.length),sampleCount:samples.length,tolerances:{durationToleranceMs,valueTolerance},scope:"piecewise-linear comparison of supplied measured scalar traces"};
+  const diffs=samples.map(p=>Math.abs(interpolate(reference,p*rd)-interpolate(target,p*td)));
+  let max=0;for(const d of diffs){if(!Number.isFinite(d))throw RangeError("Motion difference exceeds numeric range");max=Math.max(max,d);}
+  const rms=max===0?0:max*Math.sqrt(diffs.reduce((sum,d)=>sum+(d/max)**2,0)/samples.length);
+  return {pass:Math.abs(rd-td)<=durationToleranceMs&&max<=valueTolerance,referenceDurationMs:rd,targetDurationMs:td,maxValueDifference:max,rmsValueDifference:rms,sampleCount:samples.length,tolerances:{durationToleranceMs,valueTolerance},scope:"piecewise-linear comparison of supplied measured scalar traces"};
 }
 
 export function behavior(reference,target){
@@ -56,12 +58,20 @@ export function binaryHeader(data){
 }
 
 export function evidence(items){
-  if(!Array.isArray(items))throw TypeError("Evidence must be an array");
+  if(!Array.isArray(items)||items.length>50000)throw TypeError("Evidence must be an array with at most 50000 records");
   const ids=new Set(),out=[];
   for(const x of items){if(!x||typeof x.id!=="string"||!x.id||ids.has(x.id)||typeof x.claim!=="string"||!x.claim||!["observed","inferred","unknown"].includes(x.status)||!Array.isArray(x.sources)||!x.sources.every(s=>typeof s==="string"&&s.length>0)||!Array.isArray(x.dependsOn??[])||!(x.dependsOn??[]).every(s=>typeof s==="string"))throw TypeError("Invalid evidence record");if(x.status==="observed"&&!x.sources.length)throw TypeError("Observed claims require a source");ids.add(x.id);out.push({id:x.id,claim:x.claim,status:x.status,sources:[...new Set(x.sources)].sort(),dependsOn:[...new Set(x.dependsOn??[])].sort()});}
-  for(const x of out)for(const d of x.dependsOn)if(!ids.has(d)||d===x.id)throw TypeError("Invalid evidence dependency");
-  const map=new Map(out.map(x=>[x.id,x])),active=new Set(),done=new Set();
-  const visit=id=>{if(active.has(id))throw TypeError("Cyclic evidence dependency");if(done.has(id))return;active.add(id);for(const d of map.get(id).dependsOn)visit(d);active.delete(id);done.add(id);};
-  for(const id of ids)visit(id);
+  const pending=new Map(out.map(x=>[x.id,x.dependsOn.length])),dependents=new Map(out.map(x=>[x.id,[]]));
+  let edges=0;
+  for(const x of out)for(const d of x.dependsOn){
+    if(!ids.has(d)||d===x.id)throw TypeError("Invalid evidence dependency");
+    if(++edges>250000)throw RangeError("Evidence dependency limit exceeded");
+    dependents.get(d).push(x.id);
+  }
+  const queue=out.filter(x=>pending.get(x.id)===0).map(x=>x.id);
+  for(let i=0;i<queue.length;i++)for(const id of dependents.get(queue[i])){
+    const n=pending.get(id)-1;pending.set(id,n);if(n===0)queue.push(id);
+  }
+  if(queue.length!==out.length)throw TypeError("Cyclic evidence dependency");
   return {records:out.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),unresolved:out.filter(x=>x.status!=="observed").map(x=>x.id).sort(),scope:"provenance labels are supplied by caller; not independent proof"};
 }
