@@ -86,3 +86,5 @@ Combined web mission motion guard: 96 passed, 0 failed, 1 skipped in selected lo
 Native window bridge: 5/5 focused tests passed in Node.js 22.16.0 on Linux, including Retina point/pixel pairing, missing categories, ambiguous windows, geometry changes and pixel discrepancies. The two tested source blobs were checked against the staged tree. Swift helper changes and CLI wiring remain untested on macOS; no live native capture claimed.
 
 Native window file bridge: 8/8 focused native tests passed in actual Node.js 22.16.0, with real temporary JSON/PNG-header files and mocked image decoding in three new cases. This is a separate focused suite, not a combined full repository run. CLI, pngjs and native Mac acquisition remain unverified.
+
+Architecture map: 14/14 focused Node.js 22.16.0 tests passed (6 new and 8 existing Ghidra importer tests), including a 15,000-node synthetic chain. Ghidra was not available; CLI and MCP wiring remain untested. Exact tested source and dependency blob hashes verified before commit.

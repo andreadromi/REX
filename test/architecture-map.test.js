@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {architectureMap} from "../src/architecture-map.js";
+const sha="a".repeat(64),f=(id,external=false)=>({id,name:id,external});
+const make=(functions,calls)=>({schemaVersion:1,producer:"Ghidra RexExport",program:{name:"fixture",language:"x86:LE:64:default",format:"ELF",sha256:sha},truncated:false,functions,calls:calls.map(([from,to])=>({from,to}))});
+const fixture=make([f("a"),f("b"),f("c"),f("d",true),f("e")],[["a","b"],["b","a"],["b","c"],["c","d"],["e","e"],["b","c"]]);
+const run=(r=fixture,options={})=>architectureMap(r,{expectedSha256:sha,...options});
+test("cycles, self loops, roots and external dependencies remain distinct",()=>{const r=run();assert.deepEqual(r.coverage,{functions:5,calls:5,components:4,recursiveComponents:2,rootCandidates:2,externalFunctions:1,complete:false});assert.deepEqual(r.components[0].members.map(x=>x.id),["a","b"]);assert.deepEqual(r.rootCandidates.map(x=>x.id),["a","e"]);assert.equal(r.externalDependencies[0].id,"d");});
+test("focus traverses both directions and bounds output",()=>{const r=run(fixture,{focus:"c",limit:1});assert.equal(r.focus.reachableCallers.total,2);assert.equal(r.focus.reachableCallers.items.length,1);assert.equal(r.focus.reachableCallees.items[0].id,"d");assert.equal(r.components.length,1);});
+test("deterministic under shuffled input",()=>{assert.deepEqual(run({...fixture,functions:[...fixture.functions].reverse(),calls:[...fixture.calls].reverse()}),run());});
+test("digest required, malformed reports and unknown focus rejected",()=>{assert.throws(()=>architectureMap(fixture),/SHA-256/);assert.throws(()=>run(fixture,{expectedSha256:"b".repeat(64)}),/does not match/);assert.throws(()=>run(fixture,{focus:"missing"}),/not in export/);assert.throws(()=>run({...fixture,calls:[{from:"a",to:"missing"}]}));});
+test("truncated and empty exports never assert completeness",()=>{assert.equal(run({...fixture,truncated:true}).truncated,true);assert.equal(run(make([],[])).coverage.complete,false);});
+test("large deep graph without recursion",()=>{const n=15000,functions=Array.from({length:n},(_,i)=>f(String(i))),calls=Array.from({length:n-1},(_,i)=>[String(i),String(i+1)]);const r=run(make(functions,calls),{focus:"0",limit:2});assert.equal(r.coverage.components,n);assert.equal(r.focus.reachableCallees.total,n-1);assert.equal(r.focus.reachableCallees.items.length,2);});

@@ -24,3 +24,7 @@ Validation: eight importer tests passed in Node.js 22.16.0; Git blob hashes for 
 ## Real integration test (Linux/macOS)
 
 With a trusted Ghidra installation and C compiler, run `GHIDRA_HOME=/path/to/ghidra REX_GHIDRA_TEST=1 node --test test/ghidra.integration.test.js`. This compiles the original fixture, analyzes it in a temporary project without executing the binary, verifies its digest and checks a known static call relationship. The test has not yet run against a real Ghidra installation. No external downloads are performed by this test.
+
+## Architecture map
+
+`node src/ghidra-cli.js --map export.json authorized-original-file [function-id]` or `rex_architecture_map` with a supplied export and expected digest. Uses iterative strongly connected component analysis, identifies root candidates and external function references, and provides bounded transitive caller/callee reachability. These are graph properties, not recovered semantic modules or proven entry points. Digest matching checks the export's identity label, not independent capture authenticity. Six new tests and eight existing importer tests passed on Node 22.16.0, including a synthetic 15,000-function chain. No Ghidra execution or real client transport was tested in this run.

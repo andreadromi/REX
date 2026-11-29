@@ -11,6 +11,7 @@ import {verifyContract} from "./contract.js";
 import {providers} from "./providers.js";
 import {ioParity} from "./io-parity.js";
 import {ghidraQuery} from "./ghidra.js";
+import {architectureMap} from "./architecture-map.js";
 import {explorationPlan} from "./explorer.js";
 import {correctionPlan} from "./correction.js";
 import {designProfile,designDiff} from "./design.js";
@@ -27,6 +28,7 @@ const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
 const pair=(type)=>schema({reference:type,target:type,options:opts},["reference","target"]);
 const definitions=[
+  ["rex_architecture_map","Summarize strongly connected components, root candidates, external dependencies and transitive reachability from an authorized Ghidra export; not recovered semantic modules.",schema({report:object,expectedSha256:{type:"string"},focus:{type:"string"},limit:{type:"integer",minimum:1,maximum:100}},["report","expectedSha256"]),a=>architectureMap(a.report,a)],
   ["rex_motion_profile","Compare supplied sampled geometry and opacity profiles; no browser execution.",pair(object),a=>motionProfile(a.reference,a.target)],
   ["rex_propose_exploration","Propose stable control and visibility selectors from supplied element inventory; no action approval or execution.",schema({elements:array},["elements"]),a=>proposeExploration(a.elements)],
   ["rex_compile_goal","Draft target-specific completion criteria from supplied reference inventory; missing required measurements block readiness and operator approval is required.",schema({inventory:object},["inventory"]),a=>compileGoal(a.inventory)],
