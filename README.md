@@ -150,3 +150,5 @@ An experimental opt-in Claude Code Stop hook uses AutoGoal's persisted iteration
 `capture-goal` builds a CLI mission draft directly from approved runtime fixtures. `capture-mission-step` collects and records new measured IO against an approved mission. See [AutoGoal](docs/auto-goal.md).
 
 `screen-bundle` generates a screen-based goal draft and target observations from paired structured snapshots and RGBA images, with lossless bounded compression. Live capture and exhaustive GUI discovery remain separate.
+
+`exploration-goal` combines screen measurements with declared explorer transitions, stable state fingerprints, and explicit unknown coverage. See [AutoGoal](docs/auto-goal.md).

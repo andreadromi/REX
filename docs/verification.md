@@ -66,3 +66,5 @@ AutoGoal direct runtime capture: 51/51 selected runtime, mission, goal and hook 
 Screen goal bridge: 6/6 synchronous cases passed in isolated JavaScript with a test-only Buffer shim and digest placeholder. Actual Node Buffer, hashing, PNG capture, persisted large images and browser integration remain untested in this run.
 
 Screen goal and lossless codec: 61/61 selected runtime, mission, AutoGoal, hook and screen tests passed in Node.js 22.16.0, with no skips or failures. Actual Buffer/zlib and local filesystem persistence were tested; screen fixtures are synthetic, not live UI captures. Four codec/bundle cases were added after the six screen cases. CLI wiring is committed but not executed in this run.
+
+Exploration goal bridge: 67/67 selected Node.js tests passed with no skips or failures, including six new tests using supplied synthetic graph/screen fixtures. Browser execution, CLI wiring and full repository validation remain pending.

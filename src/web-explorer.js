@@ -51,6 +51,6 @@ export async function exploreWeb(spec,{chromium: suppliedChromium,executablePath
         }catch{transitions.push({from:s.id,action,status:"unknown"});}
       }
     }
-    return {schemaVersion:1,start:"s0",states:[...nodes.values()].map(({path,...s})=>s),transitions,attempts,budgetHit,completeWithinProbeModel:!budgetHit&&transitions.length>0&&transitions.every(t=>t.status==="observed"),scope:"approved local actions and visibility probes only; distinct hidden states can be indistinguishable"};
+    return {schemaVersion:1,model:{probeIds:spec.probes.map(p=>p.id).sort(),actionIds:spec.actions.map(a=>a.id).sort()},start:"s0",states:[...nodes.values()].map(({path,...s})=>s),transitions,attempts,budgetHit,completeWithinProbeModel:!budgetHit&&transitions.length>0&&transitions.every(t=>t.status==="observed"),scope:"approved local actions and visibility probes only; distinct hidden states can be indistinguishable"};
   }finally{await browser.close();}
 }
