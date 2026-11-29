@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {fuseEvidence} from "../src/fusion.js";
+const sha="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",obs={"id":"one","claim":"format","provider":"p1","source":"r1","status":"observed","value":"ELF","artifactSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},doc={"schemaVersion":1,"artifactSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","required":["format"],"observations":[{"id":"one","claim":"format","provider":"p1","source":"r1","status":"observed","value":"ELF","artifactSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]};
+test("observed claim reported",()=>assert.ok((()=>fuseEvidence(doc).allRequiredReported)()));
+test("conflicting observations never resolve",()=>assert.ok((()=>{const r=fuseEvidence({...doc,observations:[obs,{...obs,id:"two",provider:"p2",value:"PE"}]});return !r.allRequiredReported&&r.claims[0].status==="conflict"})()));
+test("inference not observation",()=>assert.ok((()=>!fuseEvidence({...doc,observations:[{...obs,status:"inferred"}]}).allRequiredReported)()));
+test("missing claim unresolved",()=>assert.ok((()=>fuseEvidence({...doc,required:["format","architecture"]}).unresolved[0].claim==="architecture")()));
+test("artifact mismatch rejected",()=>assert.ok((()=>{try{fuseEvidence({...doc,observations:[{...obs,artifactSha256:"b".repeat(64)}]});return false}catch{return true}})()));
+test("duplicate source counted once",()=>assert.ok((()=>fuseEvidence({...doc,observations:[obs,{...obs,id:"two"}]}).claims[0].observed[0].sources.length===1)()));
+test("contradicting inference flagged",()=>assert.ok((()=>!fuseEvidence({...doc,observations:[obs,{...obs,id:"two",status:"inferred",value:"PE"}]}).allRequiredReported)()));
+test("object key order canonical",()=>assert.ok((()=>fuseEvidence({...doc,observations:[{...obs,value:{a:1,b:2}},{...obs,id:"two",value:{b:2,a:1}}]}).allRequiredReported)()));
+test("unknown cannot assert value",()=>assert.ok((()=>{try{fuseEvidence({...doc,observations:[{...obs,status:"unknown"}]});return false}catch{return true}})()));
+test("unknown report alone cannot resolve",()=>assert.ok((()=>!fuseEvidence({...doc,observations:[{id:"one",claim:"format",provider:"p1",source:"r1",status:"unknown",artifactSha256:sha}]}).allRequiredReported)()));
