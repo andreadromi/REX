@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdtemp,rm} from "node:fs/promises";
+import {join} from "node:path";
+import {tmpdir} from "node:os";
+import {decompileEvidence} from "../src/decompile-evidence.js";
+import {initMission,recordMission,missionStatus} from "../src/mission-session.js";
+const sha="a".repeat(64),architecture={schemaVersion:1,producer:"Ghidra RexExport",program:{name:"fixture",language:"x86",format:"ELF",sha256:sha},truncated:false,functions:[{id:"a",name:"main",external:false},{id:"b",name:"helper",external:false}],calls:[{from:"a",to:"b"}]};
+const report={schemaVersion:1,producer:"Ghidra RexDecompile",artifactSha256:sha,functions:[{id:"a",status:"observed",code:"int main(void){return 1;}"}]};
+const complete={...report,functions:[...report.functions,{id:"b",status:"observed",code:"int helper(void){return 1;}"}]};
+const doc=r=>decompileEvidence(r,architecture,{expectedSha256:sha,requested:["a","b"]}).document;
+const reference={schemaVersion:1,scenarios:[{id:"runtime",required:["io"],observations:{io:{schemaVersion:1,cases:[{id:"case",input:1,status:"observed",output:1}]}}}]};
+test("missing pseudocode evidence blocks passing mission; later observations complete it",async()=>{const root=await mkdtemp(join(tmpdir(),"rex-decompile-mission-"));try{const dir=join(root,"mission"),partial=doc(report),all=doc(complete),manifest=await initMission(dir,{schemaVersion:1,reference,evidence:{artifactSha256:sha,required:partial.required}});const run=(n,evidence)=>recordMission(dir,{target:reference,evidence},{expectedPolicyHash:manifest.policyHash,expectedAttempt:n});const a=await run(0,partial.observations);assert.equal(a.pass,false);assert.equal(a.remaining.contract,0);assert.equal(a.remaining.evidence,1);assert.equal((await run(1,all.observations)).pass,true);assert.equal((await missionStatus(dir)).pass,true);assert.equal((await run(2,partial.observations)).pass,false);}finally{await rm(root,{recursive:true,force:true});}});
+test("distinct pseudocode fingerprints are treated as conflicting reports, not as agreement",async()=>{const root=await mkdtemp(join(tmpdir(),"rex-decompile-conflict-"));try{const dir=join(root,"mission"),a=doc(complete),b=doc({...complete,functions:[report.functions[0],{id:"b",status:"observed",code:"int helper(void){return 2;}"}]});await initMission(dir,{schemaVersion:1,reference,evidence:{artifactSha256:sha,required:a.required}});const r=await recordMission(dir,{target:reference,evidence:[...a.observations,{...b.observations[1],id:"second-provider",provider:"another-report"}]});assert.equal(r.pass,false);assert.equal(r.remaining.evidence,1);}finally{await rm(root,{recursive:true,force:true});}});
