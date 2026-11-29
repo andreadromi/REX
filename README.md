@@ -156,3 +156,5 @@ An experimental opt-in Claude Code Stop hook uses AutoGoal's persisted iteration
 `discover-web` and `propose-exploration` generate candidate controls and probes for operator review before exploration; no automatic approval. Browser support remains experimental.
 
 Pixel correction tasks now identify measured changed regions and overlapping element candidates when coordinates are compatible. Spatial overlap is a localization hint, not proof of the cause.
+
+Multichannel motion profiles compare sampled position, dimensions and opacity using the existing completion contract. Experimental `capture-motion` seeks a selected finite local web animation. See [scope and tests](docs/motion.md).

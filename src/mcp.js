@@ -5,6 +5,7 @@ import {ListToolsRequestSchema,CallToolRequestSchema} from "@modelcontextprotoco
 import {compare,direct} from "./core.js";
 import {drift} from "./drift.js";
 import {motion,behavior,evidence,decide} from "./intelligence.js";
+import {motionProfile} from "./motion-profile.js";
 import {auditResults} from "./audit.js";
 import {verifyContract} from "./contract.js";
 import {providers} from "./providers.js";
@@ -26,6 +27,7 @@ const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
 const pair=(type)=>schema({reference:type,target:type,options:opts},["reference","target"]);
 const definitions=[
+  ["rex_motion_profile","Compare supplied sampled geometry and opacity profiles; no browser execution.",pair(object),a=>motionProfile(a.reference,a.target)],
   ["rex_propose_exploration","Propose stable control and visibility selectors from supplied element inventory; no action approval or execution.",schema({elements:array},["elements"]),a=>proposeExploration(a.elements)],
   ["rex_compile_goal","Draft target-specific completion criteria from supplied reference inventory; missing required measurements block readiness and operator approval is required.",schema({inventory:object},["inventory"]),a=>compileGoal(a.inventory)],
   ["rex_runtime_contract","Convert supplied runtime capture to an IO reference contract, without executing programs.",schema({capture:object,options:opts},["capture"]),a=>runtimeContract(a.capture,a.options)],

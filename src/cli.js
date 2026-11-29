@@ -3,6 +3,7 @@ import {readFile} from "node:fs/promises";
 import {compare,direct} from "./core.js";
 import {drift} from "./drift.js";
 import {motion,behavior,evidence,decide} from "./intelligence.js";
+import {motionProfile,captureMotion} from "./motion-profile.js";
 import {initialize,evaluate} from "./session.js";
 import {captureWeb} from "./adapters/web.js";
 import {comparePng} from "./adapters/png.js";
@@ -46,6 +47,8 @@ const help=`REX — agent-native fidelity layer
   runtime-contract <capture.json>
   pixels <reference.png> <target.png>
   motion|behavior <reference.json> <target.json>
+  motion-profile <reference.json> <target.json>
+  capture-motion <approved-local-spec.json>
   evidence <records.json>
   fuse <observations.json>
   compile-goal <reference-inventory.json>
@@ -86,7 +89,7 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={"capture-exploration":1,"propose-exploration":1,"discover-web":1,"exploration-goal":2,"screen-bundle":1,"capture-goal":1,"capture-mission-step":4,"compile-goal":1,"next-iteration":1,"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={"motion-profile":2,"capture-motion":1,"capture-exploration":1,"propose-exploration":1,"discover-web":1,"exploration-goal":2,"screen-bundle":1,"capture-goal":1,"capture-mission-step":4,"compile-goal":1,"next-iteration":1,"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
@@ -101,6 +104,8 @@ try{
       case "capture-runtime":result=await captureRuntime(await load(a));break;
       case "capture-web":result=await captureWeb(await load(a),b);break;
       case "pixels":result=await comparePng(a,b);break;
+      case "motion-profile":result=motionProfile(await load(a),await load(b));break;
+      case "capture-motion":result=await captureMotion(await load(a));break;
       case "motion":result=motion(await load(a),await load(b));break;
       case "behavior":result=behavior(await load(a),await load(b));break;
       case "fuse":result=fuseEvidence(await load(a));break;

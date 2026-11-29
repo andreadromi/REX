@@ -1,5 +1,6 @@
 import {compare} from "./core.js";
 import {ioParity} from "./io-parity.js";
+import {motionProfile} from "./motion-profile.js";
 import {decodePixels} from "./pixel-codec.js";
 import {pixels,motion,behavior} from "./intelligence.js";
 export function verifyContract(reference,target){
@@ -21,7 +22,7 @@ export function verifyContract(reference,target){
     if(k==="io")return ioParity(a,b);
     if(k==="snapshot")return compare(a,b);
     if(k==="pixels")return pixels(decodePixels(a),decodePixels(b));
-    if(k==="motion")return motion(a,b);
+    if(k==="motion")return Array.isArray(a)&&Array.isArray(b)?motion(a,b):motionProfile(a,b);
     if(k==="behavior")return behavior(a,b);
     throw TypeError("Unknown modality");
   };

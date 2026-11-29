@@ -74,3 +74,5 @@ Discovery proposals: 6/6 new Node.js tests passed; browser lifecycle exercised w
 Visual localization: six new tests passed, bringing the selected runtime/mission/AutoGoal/screen/discovery/exploration suite to 79/79 in actual Node.js 22.16.0, no skips or failures. All tested source and test blob hashes are checked against the resulting tree. This is not a full repository run or a live browser/client test.
 
 Unified exploration capture: selected suite rerun locally on Node.js 22.16.0, 84/84 passed, no skips. Five added tests exercise actual graph/goal logic with mocked browser and PNG decode; live browser, PNG, full repository and MCP transport are not verified. Playwright, pngjs and SDK were unavailable in the selected local workspace.
+
+Multichannel motion: 89/89 selected tests passed in Node.js 22.16.0, including five new motion tests with mocked DOM/browser and actual contract/AutoGoal evaluation. Live browser acquisition and MCP transport are not verified. CLI/MCP wiring was not exercised by this selected suite.
