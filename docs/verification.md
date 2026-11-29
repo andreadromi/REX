@@ -40,3 +40,5 @@ Mission workflow: 17/17 passed in Node.js 22.16.0 against actual filesystem stat
 Runtime fixture capture: 6/6 tests passed in Node.js 22.16.0 on Linux; actual child processes and output were tested, not mocked. CLI integration, macOS runtime, untrusted-code sandboxing and dynamic instrumentation are not validated or implemented.
 
 Combined runtime/mission modules: 26/26 passed in Node.js 22.16.0 on Linux, including three new runtime-contract tests and an end-to-end real-process capture -> contract -> persisted mission -> passing correction -> regression. CLI and MCP transport still need separate testing.
+
+Persistent mission tool handlers: 31/31 combined runtime and mission tests passed in Node.js 22.16.0, including five new tests for opt-in startup configuration, policy pinning, read-only defaults, stale attempt rejection and restart. Actual MCP SDK transport is not tested; the SDK was unavailable in the local test runtime.

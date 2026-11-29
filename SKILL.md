@@ -14,3 +14,7 @@ description: Measure authorized software fidelity, maintain a fixed baseline, pr
 7. Stop when the user requests it, permissions are missing, safety limits apply, evidence is inaccessible, or the iteration/stall budget is reached. Report unresolved findings honestly.
 
 Never override agent permissions or safety rules. REX is not a tool for bypassing protections or extracting secrets.
+
+## Persistent missions
+
+When rex_mission_status is available, resume the operator-approved mission before doing work. Use its tasks to collect measured observations. If rex_mission_record is enabled, submit only actual observations with the current expectedAttempt; refresh status after a stale-attempt error. Do not change the reference, invent observations, or repeatedly submit unchanged measurements to exhaust the budget. If persistent tools are unavailable, use the operator's existing CLI mission workflow. Do not claim completion beyond the approved measured scope.

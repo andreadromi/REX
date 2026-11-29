@@ -15,6 +15,7 @@ import {correctionPlan} from "./correction.js";
 import {designProfile,designDiff} from "./design.js";
 import {fuseEvidence} from "./fusion.js";
 import {missionPlan} from "./mission.js";
+import {missionTools} from "./mission-tools.js";
 import {runtimeContract} from "./runtime-contract.js";
 import {remoteGhidra,remoteConfig} from "./remote.js";
 import {readFile} from "node:fs/promises";
@@ -43,6 +44,7 @@ const definitions=[
   ["rex_contract","Evaluate required scenario observations against an approved reference contract; missing evidence fails.",pair(object),a=>verifyContract(a.reference,a.target)],
   ["rex_audit","Gate required evidence modalities; missing reports fail.",schema({required:array,reports:object},["required","reports"]),a=>auditResults(a.required,a.reports)]
 ];
+definitions.push(...await missionTools());
 if(process.env.REX_REMOTE_CONFIG){
   const config=JSON.parse(await readFile(process.env.REX_REMOTE_CONFIG,"utf8"));
   remoteConfig(config);

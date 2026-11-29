@@ -48,15 +48,22 @@ function outcome(policy,state,manifest){
   const stop=!result.pass&&(h.length>=manifest.maxAttempts||repeats>=manifest.stallLimit);
   return {...result,decision:stop?"stop":result.decision,reason:stop?(h.length>=manifest.maxAttempts?"Attempt budget exhausted":"Repeated identical observations"):"",attempt:h.length,policyHash:manifest.policyHash};
 }
-export async function missionStatus(dir){
+function requirePolicy(manifest,expectedPolicyHash){
+  if(expectedPolicyHash!==undefined&&(!isHash(expectedPolicyHash)||manifest.policyHash!==expectedPolicyHash))throw Error("Approved mission policy hash mismatch");
+}
+export async function missionStatus(dir,{expectedPolicyHash}={}){
   const {policy,state,manifest}=await inspect(dir);
+  requirePolicy(manifest,expectedPolicyHash);
   return outcome(policy,state,manifest);
 }
-export async function recordMission(dir,input){
+export async function recordMission(dir,input,{expectedPolicyHash,expectedAttempt}={}){
+  if(expectedAttempt!==undefined&&(!Number.isInteger(expectedAttempt)||expectedAttempt<0))throw TypeError("Invalid expected attempt");
   const lockPath=join(dir,".mission.lock");
   let lock;try{lock=await open(lockPath,"wx",0o600);}catch(e){if(e.code==="EEXIST")throw Error("Mission is locked");throw e;}
   try{
     const {policy,manifest,state}=await inspect(dir);
+    requirePolicy(manifest,expectedPolicyHash);
+    if(expectedAttempt!==undefined&&expectedAttempt!==state.history.length)throw Error("Mission attempt changed; refresh status before recording");
     const prior=outcome(policy,state,manifest);
     if(prior.decision==="stop")return {...prior,recorded:false};
     if(state.history.length>=manifest.maxAttempts)throw Error("Mission budget exhausted; initialize a new approved mission");
