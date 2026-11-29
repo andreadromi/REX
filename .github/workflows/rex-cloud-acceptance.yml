@@ -25,3 +25,25 @@ jobs:
           REX_MOTION_BROWSER_TEST: '1'
           REX_MCP_PROBE_TEST: '1'
           REX_WEB_EXPLORER_TEST: '1'
+  ghidra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install pinned Ghidra release
+        run: |
+          curl --fail --location --retry 2 -o "$RUNNER_TEMP/ghidra.zip" https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_11.3.2_build/ghidra_11.3.2_PUBLIC_20250415.zip
+          unzip -q "$RUNNER_TEMP/ghidra.zip" -d "$RUNNER_TEMP"
+          echo "GHIDRA_HOME=$RUNNER_TEMP/ghidra_11.3.2_PUBLIC" >> "$GITHUB_ENV"
+      - run: node --test test/ghidra.integration.test.js test/ghidra-headless.test.js test/ghidra.test.js
+        env:
+          REX_GHIDRA_TEST: '1'
