@@ -75,3 +75,17 @@ Runtime capture now snapshots validated arguments before asynchronous work and r
 - Real compiled C fixture: `REX_RUNTIME_NATIVE_TEST=1 node --test test/runtime-native.test.js` passed 1/1 in Linux Node 22.16.0. The executed runtime module and native test blob hashes matched the GitHub files. Four cases exercised exact binary stdout and stderr, nonzero exit status, timeout and output cap. This is scoped to trusted local programs; it does not establish arbitrary process containment or external platform acceptance.
 - Real Chromium screenshots of an owned synthetic 64x64 HTML fixture were acquired using Python Playwright. Changing a 16x16 red rectangle to blue produced exactly 256 changed pixels out of 4096 (6.25%), localized to the expected tile; comparing the reference with itself passed with zero changed pixels. The repository PNG adapter blob matched the executed adapter, with its pixel comparison function reconstructed from the repository and an injected real Pillow PNG decoder. This demonstrates scoped visual comparison on real screenshots, not the official Node Playwright/pngjs integration or full browser mission replay. The ad hoc browser check is not part of the recorded Node suite.
 - The current environment could not resolve registry.npmjs.org; the Node Playwright, pngjs and MCP SDK dependencies are absent. Real Claude Code, Codex and Cursor client acceptance remains open. The full suite has not been rerun with this added native test, and no release gate or overall completion percentage is changed solely by these focused results.
+
+### Technical acceptance before agent-client acceptance
+
+Agent-client tests (Claude Code, Codex, Cursor) are deferred to the final operator session, not waived. Keep all other release gates open until real evidence is recorded.
+
+The live browser integration suite now includes a deliberate red-to-blue 16x16 pixel change, asserts the exact changed-pixel count and region and requires a fresh corrected recapture to pass both DOM and PNG comparison. Run with the declared Node dependencies installed:
+
+```sh
+REX_WEB_TEST=1 REX_MOTION_BROWSER_TEST=1 node --test test/web.integration.test.js test/motion-browser.test.js
+REX_MCP_PROBE_TEST=1 node --test test/mcp-probe.test.js
+REX_RUNTIME_NATIVE_TEST=1 node --test test/runtime-native.test.js
+```
+
+These commands run scoped acceptance checks; zero failures and zero skips in the selected runs are required. The newly added browser drift/recovery test has not been executed with the official Node Playwright/pngjs stack in this environment. The native runtime test was rerun and passed 1/1. macOS and Windows native capture, real Ghidra/JADX/ILSpy, remote deployment and end-to-end benchmark remain separate release gates. Do not make the repository public on the strength of a test count or estimated percentage alone.
