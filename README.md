@@ -2,12 +2,13 @@
 
 **An agent-native evidence and fidelity engine.** REX is a component for AI coding agents, not a desktop app. It helps maintain a measurable reference, reduce design drift, and keep corrections grounded in observed evidence.
 
-Development prototype **0.2.0**. Private repository; public release and license review pending.
+Development prototype **0.3.0**. Private repository; public release and license review pending.
 
 ## Implemented components
 
 | Component | Current capability |
 |---|---|
+| Drift Ledger | Tracks regressions and corrected discrepancies between captures |
 | Fidelity Core | Structured state, element, geometry, style and behavioral-check comparison |
 | Pixel Intelligence | PNG/RGBA comparison, changed regions and configurable tolerances |
 | Motion Intelligence | Duration and sampled scalar animation-curve comparison |
@@ -36,7 +37,7 @@ node src/cli.js session-init .rex-session examples/reference.json
 node src/cli.js session-check .rex-session examples/target.json
 ```
 
-The example intentionally fails the gate. Reference files are written exclusively, with read-only permissions and a digest; this detects accidental changes, not malicious edits to both the baseline and manifest. Session history assumes a single writer. Each explicit CLI session-check records a correction attempt, even when the target is unchanged; passive hook checks are deduplicated. Invalid or inconsistent history is rejected.
+The example intentionally fails the gate. Reference files are written exclusively, with read-only permissions and a digest; this detects accidental changes, not malicious edits to both the baseline and manifest. Session evaluation uses an exclusive lock and atomic file replacement. Each explicit CLI session-check records a correction attempt, even when the target is unchanged; passive hook checks are deduplicated. Invalid or inconsistent history is rejected.
 
 Optional dependencies: `npm install`; for browser capture, `npx playwright install chromium`. Run `node src/cli.js capture-web examples/web-capture.json output` against your authorized localhost app (adjust selectors first). Screenshots may contain visible data; do not publish captures containing personal or confidential information. Use dedicated test accounts and fixtures. Web capture does not automatically explore all states. It blocks cross-origin HTTP requests but is not a hostile-code sandbox.
 
@@ -55,7 +56,7 @@ Other commands: `pixels` compares two PNGs; `motion` compares arrays of {t,value
 
 ## Agent integration
 
-Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides eight pure tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
+Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides nine pure tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
 
 ## Development priorities
 
@@ -71,3 +72,9 @@ Use REX for applications and systems you own or have permission to analyze. Resp
 ## Reference Contract (experimental)
 
 The [Reference Contract](docs/reference-contract.md) fixes explicit required scenarios and computes pass/fail from supplied observations instead of accepting agent-provided pass flags. Missing evidence is a failing check. Try `node src/contract-cli.js examples/contract-reference.json examples/contract-target.json`. This is not yet integrated into the session hook.
+
+## Drift Ledger
+
+Run `node src/cli.js drift reference.json previous.json current.json` or use `rex_drift`. Preserve your approved reference and compare successive measured target captures; missing observations must not be treated as fixed.
+
+The unified CLI also supports `contract reference.json target.json`; missing required scenarios fail. See [competitive roadmap](docs/competitive-roadmap.md).

@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 import {readFile} from "node:fs/promises";
 import {compare,direct} from "./core.js";
+import {drift} from "./drift.js";
 import {motion,behavior,evidence,decide} from "./intelligence.js";
 import {initialize,evaluate} from "./session.js";
 import {captureWeb} from "./adapters/web.js";
 import {comparePng} from "./adapters/png.js";
 import {inspectBinary} from "./adapters/binary.js";
 import {auditResults} from "./audit.js";
+import {verifyContract} from "./contract.js";
 const help=`REX — agent-native fidelity layer
   compare|direct|gate <reference.json> <target.json>
+  drift <reference.json> <previous.json> <target.json>
   session-init <session-dir> <reference.json>
   session-check <session-dir> <target.json>
   capture-web <spec.json> <output-dir>
@@ -17,6 +20,7 @@ const help=`REX — agent-native fidelity layer
   evidence <records.json>
   director <history.json>
   inspect <binary-file>
+  contract <reference.json> <target.json>
   audit <required-modalities.json> <reports.json>
 Exit 0: report or passing gate; 1: gate/audit/session mismatch; 2: invalid input/error.`;
 const load=async path=>JSON.parse(await readFile(path,"utf8"));
@@ -24,12 +28,13 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
     switch(command){
       case "compare":case "direct":case "gate":{const r=compare(await load(a),await load(b));result=command==="direct"?direct(r):r;break;}
+      case "drift":result=drift(await load(a),await load(b),await load(args[2]));break;
       case "session-init":result=await initialize(a,await load(b));break;
       case "session-check":result=await evaluate(a,await load(b),{recordAttempt:true});break;
       case "capture-web":result=await captureWeb(await load(a),b);break;
@@ -39,9 +44,10 @@ try{
       case "evidence":result=evidence(await load(a));break;
       case "director":result=decide(await load(a));break;
       case "inspect":result=await inspectBinary(a);break;
+      case "contract":result=verifyContract(await load(a),await load(b));break;
       case "audit":result=auditResults(await load(a),await load(b));break;
     }
     console.log(JSON.stringify(result,null,2));
-    if(["gate","audit"].includes(command)&&!result.pass||command==="session-check"&&result.decision.action!=="complete")process.exitCode=1;
+    if(["gate","audit","contract"].includes(command)&&!result.pass||command==="session-check"&&result.decision.action!=="complete")process.exitCode=1;
   }
 }catch(error){console.error("REX: "+error.message);process.exitCode=2;}
