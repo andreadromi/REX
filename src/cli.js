@@ -19,6 +19,7 @@ import {doctor,prepareAgent} from "./setup.js";
 import {compileGoal} from "./auto-goal.js";
 import {screenBundle} from "./screen-goal.js";
 import {explorationGoal} from "./exploration-goal.js";
+import {captureExploration} from "./exploration-capture.js";
 import {proposeExploration,discoverLocalWeb} from "./discovery.js";
 import {captureGoal,captureMissionStep} from "./goal-capture.js";
 import {nextIteration} from "./loop.js";
@@ -61,6 +62,7 @@ const help=`REX — agent-native fidelity layer
   director <history.json>
   explore <model.json>
   explore-web <approved-local-spec.json>
+  capture-exploration <approved-local-spec.json>
   design-profile <snapshot.json>
   design-diff <reference.json> <target.json>
   correction <reference.json> <previous.json> <target.json>
@@ -84,7 +86,7 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={"propose-exploration":1,"discover-web":1,"exploration-goal":2,"screen-bundle":1,"capture-goal":1,"capture-mission-step":4,"compile-goal":1,"next-iteration":1,"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={"capture-exploration":1,"propose-exploration":1,"discover-web":1,"exploration-goal":2,"screen-bundle":1,"capture-goal":1,"capture-mission-step":4,"compile-goal":1,"next-iteration":1,"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
@@ -106,6 +108,7 @@ try{
       case "correction":result=correctionPlan(await load(a),await load(b),await load(args[2]));break;
       case "design-profile":result=designProfile(await load(a));break;
       case "design-diff":result=designDiff(await load(a),await load(b));break;
+      case "capture-exploration":result=await captureExploration(await load(a));break;
       case "explore-web":result=await exploreWeb(await load(a));break;
       case "explore":result=explorationPlan(await load(a));break;
       case "capture-goal":result=await captureGoal(await load(a));break;

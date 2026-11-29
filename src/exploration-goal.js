@@ -24,7 +24,7 @@ export function explorationObservations(report){
   const edges=new Map(transitions.map(t=>[t.from+':'+t.action,t]));
   const behavior=[{id:"scope",from:"m_"+hash([probes,actions]).slice(0,40),action:"start",to:start,status:"observed"}];
   for(const s of states)for(const a of s.actions){const edge=edges.get(s.id+':'+a.id);behavior.push({id:s.id+':'+a.id,from:s.id,action:a.id,to:edge?.to??"unobserved",status:edge?.status==='observed'?"observed":"unknown"});}
-  const complete=plan.completeWithinApprovedModel&&!report.budgetHit;
+  const complete=plan.completeWithinApprovedModel&&!report.budgetHit&&report.measurementConflict!==true;
   if(!complete)behavior.push({id:"coverage",from:start,action:"coverage",to:"unobserved",status:"unknown"});
   return {start,states,transitions,behavior,completeWithinDeclaredModel:complete,coverage:plan.coverage,next:plan.next,stateIds:Object.fromEntries(ids),scope:"declared visibility and action model only; not exhaustive discovery or authenticated evidence"};
 }

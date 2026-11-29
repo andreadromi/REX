@@ -72,3 +72,5 @@ Exploration goal bridge: 67/67 selected Node.js tests passed with no skips or fa
 Discovery proposals: 6/6 new Node.js tests passed; browser lifecycle exercised with a mock, not real browser navigation. CLI/MCP wiring remains untested.
 
 Visual localization: six new tests passed, bringing the selected runtime/mission/AutoGoal/screen/discovery/exploration suite to 79/79 in actual Node.js 22.16.0, no skips or failures. All tested source and test blob hashes are checked against the resulting tree. This is not a full repository run or a live browser/client test.
+
+Unified exploration capture: selected suite rerun locally on Node.js 22.16.0, 84/84 passed, no skips. Five added tests exercise actual graph/goal logic with mocked browser and PNG decode; live browser, PNG, full repository and MCP transport are not verified. Playwright, pngjs and SDK were unavailable in the selected local workspace.
