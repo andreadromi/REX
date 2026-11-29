@@ -64,3 +64,42 @@ jobs:
       - run: npm install --omit=optional --no-audit --no-fund
       - run: node --test test/native.test.js
       - run: node src/cli.js --help
+  managed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Prepare owned fixtures and pinned tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 2 -o jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.1/jadx-1.5.1.zip
+          unzip -q jadx.zip -d jadx
+          dotnet tool install ilspycmd --version 9.1.0.7988 --tool-path "$RUNNER_TEMP/ilspy"
+          printf 'public class RexFixture { public static int Answer() { return 42; } }\n' > RexFixture.java
+          javac --release 8 RexFixture.java
+          D8=$(find "$ANDROID_HOME/build-tools" -name d8 -type f | sort -V | tail -1)
+          "$D8" --output "$RUNNER_TEMP" RexFixture.class
+          dotnet new classlib -n RexFixture -o managed-fixture --framework net8.0
+          printf 'public class RexFixture { public static int Answer() { return 42; } }\n' > managed-fixture/Class1.cs
+          dotnet build managed-fixture -c Release
+          echo "JADX_PATH=$RUNNER_TEMP/jadx/bin/jadx" >> "$GITHUB_ENV"
+          echo "ILSPY_PATH=$RUNNER_TEMP/ilspy/ilspycmd" >> "$GITHUB_ENV"
+          echo "REX_DEX_FIXTURE=$RUNNER_TEMP/classes.dex" >> "$GITHUB_ENV"
+          echo "REX_DLL_FIXTURE=$RUNNER_TEMP/managed-fixture/bin/Release/net8.0/RexFixture.dll" >> "$GITHUB_ENV"
+      - run: node --test test/managed-decompiler.test.js
+        env:
+          REX_MANAGED_TEST: '1'
