@@ -14,6 +14,7 @@ import {inspectArtifact} from "./artifact.js";
 import {inspectElf} from "./elf.js";
 import {inspectMacho} from "./macho.js";
 import {inspectNative} from "./native.js";
+import {inspectPackage} from "./packages.js";
 import {doctor,prepareAgent} from "./setup.js";
 import {nativeEvidence} from "./native-evidence.js";
 import {ioParity} from "./io-parity.js";
@@ -53,6 +54,7 @@ const help=`REX — agent-native fidelity layer
   inspect-elf <authorized-elf>
   inspect-macho <authorized-macho>
   inspect-native <authorized-native-file>
+  inspect-package <asar|zip> <authorized-package>
   native-evidence <authorized-native-file> <required-claims.json>
   artifact <authorized-file>
   remote-check <config.json>
@@ -68,7 +70,7 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={"inspect-package":2,doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
@@ -97,6 +99,7 @@ try{
       case "mission-status":result=await missionStatus(a);break;
       case "director":result=decide(await load(a));break;
       case "native-evidence":result=await nativeEvidence(a,{required:await load(b)});break;
+      case "inspect-package":result=await inspectPackage(b,a);break;
       case "inspect-native":result=await inspectNative(a);break;
       case "inspect-macho":result=await inspectMacho(a);break;
       case "inspect-elf":result=await inspectElf(a);break;

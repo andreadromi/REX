@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {asarInventory,zipInventory,inspectPackage} from "../src/packages.js";
+import {mkdtemp,writeFile,readFile,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+function asar(files,data="abc"){const text=Buffer.from(JSON.stringify({files})),pad=Math.ceil(text.length/4)*4,b=Buffer.alloc(16+pad);b.writeUInt32LE(4);b.writeUInt32LE(8+pad,4);b.writeUInt32LE(4+pad,8);b.writeUInt32LE(text.length,12);text.copy(b,16);return Buffer.concat([b,Buffer.from(data)]);}
+test("ASAR packed, external, directory and link inventory",()=>{const r=asarInventory(asar({"package.json":{size:3,offset:"0"},dir:{files:{"native.node":{size:999,unpacked:true}}},alias:{link:"package.json"}}));assert.equal(r.signals.packageJson,true);assert.equal(r.signals.externalEntries,1);assert.equal(r.entries.length,4);assert.equal(r.entries.find(e=>e.path==="alias").kind,"link");});
+test("ASAR framing, traversal and bounds rejected",()=>{assert.throws(()=>asarInventory(asar({"..":{size:1,offset:"0"}})),/Invalid ASAR entry/);assert.throws(()=>asarInventory(asar({a:{size:4,offset:"0"}})),/outside/);const b=asar({});b.writeUInt32LE(1,4);assert.throws(()=>asarInventory(b),/framing/);});
+test("ASAR exact deduplication accepted, partial overlap rejected",()=>{assert.equal(asarInventory(asar({a:{size:2,offset:"0"},b:{size:2,offset:"0"}})).entries.length,2);assert.throws(()=>asarInventory(asar({a:{size:2,offset:"0"},b:{size:2,offset:"1"}})),/Overlapping/);});
+test("ZIP malformed input rejected",()=>assert.throws(()=>zipInventory(Buffer.alloc(22)),/end record/));
+test("real ZIP fixture compared with Python zipfile and unzip",{skip:process.env.REX_PACKAGE_TEST!=="1"},async()=>{const dir=await mkdtemp(join(tmpdir(),"rex-packages-"));try{const path=join(dir,"fixture.apk");execFileSync("python3",["-c","import zipfile,sys\nwith zipfile.ZipFile(sys.argv[1],'w',compression=zipfile.ZIP_DEFLATED) as z:\n z.writestr('AndroidManifest.xml','synthetic manifest')\n z.writestr('classes.dex','not real dex')\n z.writestr('assets/test.txt','hello')",path]);const r=await inspectPackage(path,"zip"),ind=execFileSync("unzip",["-Z1",path],{encoding:"utf8"}).trim().split("\n").sort();assert.deepEqual(r.entries.map(e=>e.path),ind);assert.equal(r.signals.apkCandidate,true);assert.equal(r.artifactSha256,createHash("sha256").update(await readFile(path)).digest("hex"));const raw=await readFile(path);raw[30]^=1;assert.throws(()=>zipInventory(raw),/Inconsistent/);await assert.rejects(inspectPackage(dir,"zip"),/regular/);}finally{await rm(dir,{recursive:true,force:true});}});
+test("ASAR filesystem digest",async()=>{const dir=await mkdtemp(join(tmpdir(),"rex-asar-"));try{const path=join(dir,"app.asar"),raw=asar({"package.json":{size:3,offset:"0"}});await writeFile(path,raw);assert.equal((await inspectPackage(path,"asar")).artifactSha256,createHash("sha256").update(raw).digest("hex"));}finally{await rm(dir,{recursive:true,force:true});}});

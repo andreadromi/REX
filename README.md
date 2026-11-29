@@ -136,3 +136,7 @@ The opt-in remote native provider now performs actual bounded static parsing of 
 ## Setup diagnostics
 
 `doctor` checks entrypoints and dependency resolution. `prepare-agent` generates configuration fragments for Claude Code, Codex or Cursor without modifying existing agent settings. See [integration instructions](integrations/README.md). This is not yet a universal one-command installer.
+
+## Package intelligence
+
+`inspect-package` inventories Electron ASAR and ZIP/APK containers without extraction. See [scope and testing](docs/packages.md). Full Electron and Android decompilation remains unimplemented.
