@@ -98,3 +98,5 @@ ELF dependency evidence: selected architecture/Ghidra/nm/dependency suite passed
 Transitive ELF dependency inventory: 26/26 selected tests passed, 0 skipped, using Node 22.16.0, GNU cc/nm/readelf and real compiled artifacts. Four new tests include cyclic graph traversal, missing/ambiguous candidates, absent tables and pinned real artifacts. CLI and MCP transport not tested. No full repository or actual dynamic-loader resolution claim.
 
 Ghidra headless wrapper: 17/17 selected Node.js 22.16.0 tests passed (3 new subprocess tests using a synthetic launcher and 14 graph/importer tests). Actual Ghidra, JADX and ILSpy were unavailable. This verifies the wrapper protocol and rejection logic, not decompilation, CLI wiring or real Ghidra compatibility.
+
+Selected-function pseudocode importer: 21/21 selected Node.js 22.16.0 tests passed (4 new importer tests plus the 17 headless/graph/importer tests). Java RexDecompile exporter is not compiled or executed; actual decompilation, automated invocation and MCP transport remain unverified. Synthetic report validation is not evidence of real Ghidra compatibility.

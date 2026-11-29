@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {decompiledFunctions} from "../src/decompiled.js";
+const sha="a".repeat(64),architecture={schemaVersion:1,producer:"Ghidra RexExport",program:{name:"fixture",language:"x86",format:"ELF",sha256:sha},truncated:false,functions:[{id:"a",name:"main",external:false},{id:"b",name:"helper",external:false},{id:"c",name:"external",external:true}],calls:[]};
+const report={schemaVersion:1,producer:"Ghidra RexDecompile",artifactSha256:sha,functions:[{id:"a",status:"observed",code:"int main(void) { return 1; }"}]};
+const run=(r=report,options={})=>decompiledFunctions(r,architecture,{expectedSha256:sha,requested:["a","b"],...options});
+test("observed pseudocode preserved and missing requested function remains unknown",()=>{const r=run();assert.deepEqual(r.coverage,{requested:2,observed:1,unknown:1});assert.equal(r.functions[0].code,report.functions[0].code);assert.equal(r.functions[1].reason,"missing_report");});
+test("digest, external and unknown function IDs refused",()=>{assert.throws(()=>run({...report,artifactSha256:"b".repeat(64)}),/digest/);assert.throws(()=>run(report,{requested:["c"]}),/external/);assert.throws(()=>run(report,{requested:["z"]}),/absent/);});
+test("invalid, duplicate and oversized observations refused",()=>{for(const functions of [[...report.functions,...report.functions],[{id:"b",status:"unknown",reason:"timeout_or_failure",code:"bad"}],[{id:"a",status:"observed",code:"x".repeat(64001)}],[{id:"z",status:"unknown",reason:"not_found"}]])assert.throws(()=>run({...report,functions}));});
+test("explicit unknown reasons are retained",()=>{const r=run({...report,functions:[...report.functions,{id:"b",status:"unknown",reason:"timeout_or_failure"}]});assert.equal(r.functions[1].reason,"timeout_or_failure");assert.equal(r.coverage.unknown,1);});
