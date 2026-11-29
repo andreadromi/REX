@@ -58,3 +58,5 @@ Native, remote and setup combined suite: 18/18 passed in Node.js 22.16.0 on Linu
 Package inventory: 6/6 Node.js 22.16.0 tests passed, including independently generated ZIP and synthetic ASAR fixtures. Real APK and Electron-produced ASAR, CLI and client integration not validated.
 
 AutoGoal and adaptive continuation: 9/9 focused tests passed in Node.js 22.16.0, including actual persistent mission state and incomplete-stop behavior. CLI/MCP wiring and real client restart not verified in this run.
+
+Adaptive goal and loop suite: 44/44 passed in Node.js 22.16.0, including the prior runtime/mission tests, nine AutoGoal/iteration tests, and four actual subprocess tests of the experimental Stop hook with synthetic events. Client-side Claude Code execution, MCP transport and end-to-end automatic capture remain unvalidated.

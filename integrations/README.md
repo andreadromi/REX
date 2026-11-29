@@ -15,3 +15,7 @@ Initialize an approved mission via CLI. At MCP startup, set REX_MISSION_DIR to i
 ## Generate a configuration fragment
 
 `node src/cli.js doctor` reports entrypoints and dependency resolution, not client connectivity. `node src/cli.js prepare-agent claude-code ./rex-agent-config` generates a configuration fragment with absolute Node/REX paths and a skill in a new output directory. Substitute `codex` or `cursor`. It refuses existing output directories and never edits real client configurations. Review and merge manually. MCP SDK installation is still required for MCP use; exact client compatibility remains unvalidated. Five Node.js tests passed for generation, safe output, and diagnostics.
+
+## Optional adaptive AutoGoal loop
+
+See [AutoGoal and Stop-hook setup](../docs/auto-goal.md). Use the experimental auto-loop settings instead of the legacy snapshot hook. Opt-in only; one continuation per recorded attempt; cancellation, stalls and budget exhaustion are incomplete stops, never success. Actual Claude Code compatibility has not been verified.
