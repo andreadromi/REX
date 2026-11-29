@@ -22,6 +22,7 @@ export function detectTarget(input){
 export function providers(descriptor,available=[]){
   if(!Array.isArray(available)||!available.every(x=>typeof x==="string"))throw TypeError("Available provider IDs must be strings");
   const catalog=[
+    {id:"rex-macho",targets:["native"],formats:["mach-o"],operations:["thin Mach-O section and selected library metadata","artifact digest"],integration:"implemented",requires:null},
     {id:"rex-elf",targets:["native"],formats:["elf"],operations:["bounded ELF section metadata","artifact digest"],integration:"implemented",requires:null},
     {id:"rex-binary",targets:["native","unknown"],operations:["header metadata"],integration:"implemented",requires:null},
     {id:"rex-ghidra",targets:["native"],operations:["static function inventory","digest-bound report query","bounded callers and callees"],integration:"experimental",requires:"ghidra"},

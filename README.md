@@ -122,3 +122,7 @@ Use `mission-init`, `mission-step` and `mission-status` to keep an approved refe
 ## Built-in ELF structural analysis
 
 `inspect-elf` provides bounded read-only section metadata and an exact file digest without external dependencies. See [ELF provider](docs/elf.md). LIEF remains planned; this is an independent lightweight provider, not full decompilation.
+
+## Built-in Mach-O provider
+
+`inspect-macho` reads thin Apple binary structure, segment and section metadata and selected library names without external analyzers. See [Mach-O scope and verification](docs/macho.md).
