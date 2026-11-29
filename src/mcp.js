@@ -16,6 +16,7 @@ import {designProfile,designDiff} from "./design.js";
 import {fuseEvidence} from "./fusion.js";
 import {missionPlan} from "./mission.js";
 import {compileGoal} from "./auto-goal.js";
+import {proposeExploration} from "./discovery.js";
 import {missionTools} from "./mission-tools.js";
 import {runtimeContract} from "./runtime-contract.js";
 import {remoteGhidra,remoteConfig,remoteNative} from "./remote.js";
@@ -25,6 +26,7 @@ const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
 const pair=(type)=>schema({reference:type,target:type,options:opts},["reference","target"]);
 const definitions=[
+  ["rex_propose_exploration","Propose stable control and visibility selectors from supplied element inventory; no action approval or execution.",schema({elements:array},["elements"]),a=>proposeExploration(a.elements)],
   ["rex_compile_goal","Draft target-specific completion criteria from supplied reference inventory; missing required measurements block readiness and operator approval is required.",schema({inventory:object},["inventory"]),a=>compileGoal(a.inventory)],
   ["rex_runtime_contract","Convert supplied runtime capture to an IO reference contract, without executing programs.",schema({capture:object,options:opts},["capture"]),a=>runtimeContract(a.capture,a.options)],
   ["rex_mission_plan","Combine approved reference-contract, evidence and exploration requirements. Plans only; persistent sessions use local CLI.",schema({policy:object,input:object,previous:{type:["object","null"]}},["policy","input"]),a=>missionPlan(a.policy,a.input,a.previous)],

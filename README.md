@@ -152,3 +152,5 @@ An experimental opt-in Claude Code Stop hook uses AutoGoal's persisted iteration
 `screen-bundle` generates a screen-based goal draft and target observations from paired structured snapshots and RGBA images, with lossless bounded compression. Live capture and exhaustive GUI discovery remain separate.
 
 `exploration-goal` combines screen measurements with declared explorer transitions, stable state fingerprints, and explicit unknown coverage. See [AutoGoal](docs/auto-goal.md).
+
+`discover-web` and `propose-exploration` generate candidate controls and probes for operator review before exploration; no automatic approval. Browser support remains experimental.
