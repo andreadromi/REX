@@ -26,3 +26,5 @@ Remote report client/server: two Node.js 22.16.0 test cases with multiple assert
 Autonomous Explorer planner: ten synchronous tests passed in isolated JavaScript. Browser/native execution not yet connected.
 
 Correction Director: seven synchronous tests passed using the actual contract comparators in isolated JavaScript. Agent integration and combined runtime tests pending.
+
+Web explorer: Node.js 22 authorization test passed; real Chromium fixture test did not complete (ERR_BLOCKED_BY_ADMINISTRATOR on local fixture navigation). No browser execution success claimed.

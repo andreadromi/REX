@@ -1,0 +1,16 @@
+{
+  "url": "http://127.0.0.1:3000",
+  "actions": [
+    {
+      "id": "toggle",
+      "selector": "button",
+      "approved": true
+    }
+  ],
+  "probes": [
+    {
+      "id": "advanced",
+      "selector": "section"
+    }
+  ]
+}
