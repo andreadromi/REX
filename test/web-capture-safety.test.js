@@ -1,0 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdtemp,mkdir,readFile,rm,stat,writeFile} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {captureWeb} from "../src/adapters/web.js";
+const spec={approved:true,url:"http://127.0.0.1:8080/",viewport:{width:100,height:100},states:[{id:"a",elements:{button:"button"},visibleChecks:{button:"button"}},{id:"b",actions:[{type:"click",selector:"button"}]}]};
+function mock({changed=false,ambiguous=false}={}){
+ let launches=0,contexts=0,closed=0,route,ws,launchOptions;
+ const chromium={async launch(options){launchOptions=options;launches++;return {async newContext(){contexts++;let url,measured=0;return {async route(_,fn){route=fn},async routeWebSocket(_,fn){ws=fn},async newPage(){return {on(){},async goto(u){url=u},url(){return url},locator(){return {async count(){return ambiguous?2:1},async click(){},async isVisible(){return true}}},async evaluate(){return [{id:"button",role:"button",bounds:{x:changed?measured++:0,y:0,width:20,height:20},style:{}}]},async screenshot(){const b=Buffer.alloc(24);Buffer.from("89504e470d0a1a0a","hex").copy(b);b.write("IHDR",12);b.writeUInt32BE(100,16);b.writeUInt32BE(100,20);return b}}},async close(){closed++}}},async close(){closed++}}}};
+ return {chromium,stats:()=>({launches,contexts,closed,launchOptions}),async request(url,method){return route({request:()=>({url:()=>url,method:()=>method}),continue:()=>"allowed",abort:()=>"blocked"})},socket(){return ws({close:()=>"closed"})}};
+}
+async function fixture(fn){const dir=await mkdtemp(join(tmpdir(),"rex-capture-safety-"));try{await fn(join(dir,"out"));}finally{await rm(dir,{recursive:true,force:true});}}
+test("capture requires approval and validates every state before launch",()=>fixture(async out=>{const m=mock();for(const patch of [{approved:false},{url:"https://example.com"},{states:[...spec.states,{id:"a"}]},{states:[...spec.states,{id:"c",path:"https://example.com"}]}])await assert.rejects(captureWeb({...spec,...patch},out,m));assert.equal(m.stats().launches,0);await assert.rejects(stat(out),{code:"ENOENT"});}));
+test("isolated contexts and restricted fixture transport",()=>fixture(async out=>{const m=mock(),r=await captureWeb(spec,out,{...m,executablePath:"/trusted/chromium"});assert.equal(r.states.length,2);assert.deepEqual(m.stats(),{launches:1,contexts:2,closed:3,launchOptions:{headless:true,executablePath:"/trusted/chromium"}});assert.equal(await m.request(spec.url,"GET"),"allowed");assert.equal(await m.request(spec.url,"POST"),"blocked");assert.equal(await m.request("https://example.com","GET"),"blocked");assert.equal(m.socket(),"closed");assert.equal(JSON.parse(await readFile(join(out,"snapshot.json"))).states.length,2);}));
+test("existing output not overwritten",()=>fixture(async out=>{await mkdir(out);await writeFile(join(out,"snapshot.json"),"original");const m=mock();await assert.rejects(captureWeb(spec,out,m),/EEXIST/);assert.equal(m.stats().launches,0);assert.equal(await readFile(join(out,"snapshot.json"),"utf8"),"original");}));
+test("ambiguous or unstable observations reject and discard partial output",()=>fixture(async out=>{for(const options of [{changed:true},{ambiguous:true}]){const m=mock(options);await assert.rejects(captureWeb(spec,out,m),/changed|Ambiguous/);assert.equal(m.stats().closed,2);await assert.rejects(stat(out),{code:"ENOENT"});}}));

@@ -37,12 +37,12 @@ export async function sampleAnimation(selector){
   }
   return {schemaVersion:1,method:"seek-computed",durationMs:duration,frames};
 }
-export async function captureMotion(spec,{chromium:suppliedChromium,timeoutMs=5000}={}){
+export async function captureMotion(spec,{chromium:suppliedChromium,executablePath,timeoutMs=5000}={}){
   if(spec?.approved!==true||typeof spec.selector!=="string"||!spec.selector.length||spec.selector.length>500)throw Error("Explicit approval and animation selector required");
   if(!Number.isInteger(timeoutMs)||timeoutMs<100||timeoutMs>10000)throw Error("Invalid motion evaluation timeout");
   const url=new URL(spec.url);
   if(url.protocol!=="http:"||url.hostname!=="127.0.0.1"||url.username||url.password||url.hash)throw Error("Use an authorized 127.0.0.1 HTTP fixture");
-  const chromium=suppliedChromium??(await import("playwright")).chromium,browser=await chromium.launch({headless:true});
+  const chromium=suppliedChromium??(await import("playwright")).chromium,browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{})});
   try{
     const context=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:"block",acceptDownloads:false});
     try{
