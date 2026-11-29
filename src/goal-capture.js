@@ -13,6 +13,7 @@ export async function captureGoal(spec){
 }
 export async function captureMissionStep(dir,spec,{expectedPolicyHash,expectedAttempt}={}){
   if(typeof expectedPolicyHash!=="string"||!/^[a-f0-9]{64}$/.test(expectedPolicyHash)||!Number.isInteger(expectedAttempt)||expectedAttempt<0)throw Error("Approved policy hash and current attempt are required");
+  spec=validateRuntimeSpec(spec);
   const {policy,status:current,maxAttempts}=await missionCaptureContext(dir,{expectedPolicyHash});
   if(current.attempt!==expectedAttempt)throw Error("Mission attempt changed; refresh status before capture");
   if(await missionCancelled(dir))throw Error("Mission cancelled by operator");
@@ -28,7 +29,6 @@ export async function captureMissionStep(dir,spec,{expectedPolicyHash,expectedAt
     if(!a||seen.has(c.id)||!Array.isArray(c.args)||JSON.stringify(c.args)!==JSON.stringify(a.args)||a.platform!==process.platform||a.arch!==process.arch||a.environment!=="minimal C locale, UTC, new working directory per case")throw Error("Runtime cases differ from approved mission");
     seen.add(c.id);
   }
-  spec=validateRuntimeSpec(spec);
   let target;
   try{target=runtimeContract(await captureRuntime(spec));}
   catch{

@@ -15,7 +15,8 @@ test("different executable identities may produce equivalent measured outputs",(
  assert.equal(verifyContract(a,runtimeContract({...example,provenance:{...example.provenance,arch:"arm64"}})).pass,false);
 });
 test("unknown baseline never qualifies and invalid output rejected",()=>{
- const unknown=runtimeContract({...example,cases:[{...example.cases[0],status:"unknown"}]});assert.equal(verifyContract(unknown,unknown).pass,false);
+ const {output,...unobserved}=example.cases[0];
+ const unknown=runtimeContract({...example,cases:[{...unobserved,status:"unknown"}]});assert.equal(verifyContract(unknown,unknown).pass,false);
  assert.throws(()=>runtimeContract({...example,cases:[{...example.cases[0],output:{...example.cases[0].output,stdoutBase64:"?"}}]}),/Invalid observed/);
 });
 test("real runtime capture flows through persistent mission, correction and regression",{skip:!["linux","darwin"].includes(process.platform)},async()=>{
