@@ -1,0 +1,39 @@
+export function detectTarget(input){
+  if(!input||typeof input!=="object"||Array.isArray(input))throw TypeError("Target descriptor required");
+  const {kind,format,platform,signals=[]}=input;
+  if(!Array.isArray(signals)||signals.length>100||!signals.every(x=>typeof x==="string"&&x.length<=100))throw TypeError("Invalid signals");
+  if(kind!==undefined&&!["desktop","web","mobile","cli","game","api","file","binary","unknown"].includes(kind))throw TypeError("Invalid kind");
+  if(platform!==undefined&&!["macos","windows","linux","android","ios","web","unknown"].includes(platform))throw TypeError("Invalid platform");
+  if(format!==undefined&&typeof format!=="string")throw TypeError("Invalid format");
+  const f=(format??"").toLowerCase(),candidates=new Set();
+  if(["elf","mach-o","pe"].includes(f))candidates.add("native");
+  if(["dex","apk","aab"].includes(f)||platform==="android")candidates.add("android");
+  if(["dotnet","managed-pe"].includes(f)||signals.includes("dotnet-metadata"))candidates.add("dotnet");
+  if(signals.includes("electron-package")||signals.includes("asar"))candidates.add("electron");
+  if(kind==="web"||platform==="web")candidates.add("web");
+  if(kind==="desktop"&&platform==="macos")candidates.add("macos-ui");
+  if(kind==="desktop"&&platform==="windows")candidates.add("windows-ui");
+  if(kind==="desktop"&&platform==="linux")candidates.add("linux-ui");
+  if(kind==="cli"||kind==="api"||kind==="file"||kind==="game")candidates.add(kind);
+  if(!candidates.size)candidates.add("unknown");
+  return {candidates:[...candidates].sort(),scope:"routing based on caller-supplied descriptors; not independently detected software identity"};
+}
+
+export function providers(descriptor,available=[]){
+  if(!Array.isArray(available)||!available.every(x=>typeof x==="string"))throw TypeError("Available provider IDs must be strings");
+  const catalog=[
+    {id:"rex-binary",targets:["native","unknown"],operations:["header metadata"],integration:"implemented",requires:null},
+    {id:"rex-ghidra",targets:["native"],operations:["static function inventory","call graph import"],integration:"experimental",requires:"ghidra"},
+    {id:"rex-web",targets:["web","electron"],operations:["local web snapshots","controlled actions"],integration:"experimental",requires:"playwright"},
+    {id:"rex-macos",targets:["macos-ui"],operations:["accessibility snapshot","selected-window screenshot"],integration:"experimental",requires:"macos"},
+    {id:"rex-io",targets:["cli","api","file","game"],operations:["supplied input/output fixture comparison"],integration:"implemented",requires:null},
+    {id:"jadx",targets:["android"],operations:["managed Android structure"],integration:"planned",requires:"jadx"},
+    {id:"ilspy",targets:["dotnet"],operations:["managed .NET structure"],integration:"planned",requires:"ilspy"},
+    {id:"pywinauto",targets:["windows-ui"],operations:["Windows accessibility capture"],integration:"planned",requires:"pywinauto"},
+    {id:"lief",targets:["native"],operations:["executable structure"],integration:"planned",requires:"lief"},
+    {id:"linux-accessibility",targets:["linux-ui"],operations:["accessibility capture"],integration:"planned",requires:"at-spi"},
+    {id:"electron-package",targets:["electron"],operations:["authorized package inventory"],integration:"planned",requires:"asar"}
+  ];
+  const route=detectTarget(descriptor);
+  return {...route,providers:catalog.filter(p=>p.targets.some(t=>route.candidates.includes(t))).map(p=>({...p,availability:p.integration==="planned"?"not_integrated":p.requires===null?"built_in":available.includes(p.requires)?"reported_present":"unverified",ready:p.integration==="implemented"&&p.requires===null})),scope:"routing hints; installed tools and integration readiness are distinct"};
+}

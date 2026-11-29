@@ -1,7 +1,8 @@
 import {compare} from "./core.js";
+import {ioParity} from "./io-parity.js";
 import {pixels,motion,behavior} from "./intelligence.js";
 export function verifyContract(reference,target){
-  const modes=["snapshot","pixels","motion","behavior"];
+  const modes=["snapshot","pixels","motion","behavior","io"];
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   const obj=o=>o!==null&&typeof o==="object"&&!Array.isArray(o);
   const index=(doc,isReference)=>{
@@ -20,6 +21,7 @@ export function verifyContract(reference,target){
     return {width:x.width,height:x.height,data:Uint8Array.from(x.rgba)};
   };
   const evaluate=(k,a,b)=>{
+    if(k==="io")return ioParity(a,b);
     if(k==="snapshot")return compare(a,b);
     if(k==="pixels")return pixels(rgba(a),rgba(b));
     if(k==="motion")return motion(a,b);

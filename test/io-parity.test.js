@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {ioParity} from "../src/io-parity.js";
+const fixture={"schemaVersion":1,"cases":[{"id":"example","input":{"args":["sample"]},"status":"observed","output":{"exitCode":0,"stdout":"ok","stderr":""}}]};
+const clone=x=>JSON.parse(JSON.stringify(x));
+test("equal observed fixture",()=>assert.ok((()=>ioParity(fixture,fixture).pass)()));
+test("canonical object key order",()=>assert.ok((()=>{const t=clone(fixture);t.cases[0].output={stderr:"",stdout:"ok",exitCode:0};return ioParity(fixture,t).pass})()));
+test("different exit status fails",()=>assert.ok((()=>{const t=clone(fixture);t.cases[0].output.exitCode=1;return !ioParity(fixture,t).pass})()));
+test("different input fails",()=>assert.ok((()=>{const t=clone(fixture);t.cases[0].input.args=["other"];return ioParity(fixture,t).checks[0].status==="input_mismatch"})()));
+test("unknown output fails",()=>assert.ok((()=>{const t=clone(fixture);t.cases[0].status="unknown";delete t.cases[0].output;return !ioParity(fixture,t).pass})()));
+test("missing fixture fails",()=>assert.ok((()=>!ioParity(fixture,{schemaVersion:1,cases:[]}).pass)()));
+test("duplicate fixture rejected",()=>assert.ok((()=>{try{ioParity(fixture,{schemaVersion:1,cases:[fixture.cases[0],fixture.cases[0]]});return false}catch{return true}})()));
+test("baseline unknown cannot certify",()=>assert.ok((()=>{const t=clone(fixture);t.cases[0].status="unknown";return !ioParity(t,t).pass})()));
+test("extra case fails",()=>assert.ok((()=>{const t=clone(fixture);t.cases.push({...t.cases[0],id:"extra"});return !ioParity(fixture,t).pass})()));

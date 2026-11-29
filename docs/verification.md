@@ -14,3 +14,5 @@ REX_WEB_TEST=1 npm test
 The browser test starts a local ephemeral server. The macOS and Ghidra adapters require their respective environments. A passing comparison applies only to measured observations. The multi-modal audit still trusts caller-supplied reports. Drift Ledger does not capture or edit applications itself.
 
 The reference-contract and Drift Ledger branches have been reconciled. A combined integration run is still required; prior individual test results do not certify the merged commit.
+
+Provider routing and IO parity: 15 new synchronous logic cases passed in an isolated JavaScript runtime. Combined contract IO, CLI and MCP integration tests remain to be executed in Node.js.

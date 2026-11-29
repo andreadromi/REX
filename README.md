@@ -56,7 +56,7 @@ Other commands: `pixels` compares two PNGs; `motion` compares arrays of {t,value
 
 ## Agent integration
 
-Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides nine pure tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
+Read [SKILL.md](SKILL.md) and [integrations](integrations/README.md). The optional MCP server provides eleven pure tools over stdio. It does not launch arbitrary commands. The opt-in Stop hook consumes a local snapshot and does not independently recapture it.
 
 ## Development priorities
 
@@ -78,3 +78,7 @@ The [Reference Contract](docs/reference-contract.md) fixes explicit required sce
 Run `node src/cli.js drift reference.json previous.json current.json` or use `rex_drift`. Preserve your approved reference and compare successive measured target captures; missing observations must not be treated as fixed.
 
 The unified CLI also supports `contract reference.json target.json`; missing required scenarios fail. See [competitive roadmap](docs/competitive-roadmap.md).
+
+## Universal provider and IO layer
+
+`node src/cli.js providers examples/target-descriptor.json` returns a routing plan with explicit implemented, experimental and planned states. It does not execute or install providers. `node src/cli.js io examples/cli-reference.json examples/cli-target.json` checks supplied input/output observations; `io` is also a reference-contract modality. Supports fixtures for CLI tools, owned APIs, file compatibility and simulations. See [providers](docs/providers.md).

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "example",
+      "input": {
+        "args": [
+          "sample"
+        ]
+      },
+      "status": "observed",
+      "output": {
+        "exitCode": 1,
+        "stdout": "ok",
+        "stderr": ""
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Run npm install inside REX, then use the appropriate example configuration. Replace the absolute path and merge into your existing config rather than overwriting it. Claude Code: project .mcp.json; Codex: config.toml; Cursor: .cursor/mcp.json. Client versions and exact config paths should be confirmed in their official documentation. Copy SKILL.md into the agent's supported skill directory if desired.
 
-The MCP exposes nine pure tools; local capture commands are separate and must be explicitly invoked with authorized inputs.
+The MCP exposes eleven pure tools; local capture commands are separate and must be explicitly invoked with authorized inputs.
 
 ## Optional Claude Code Stop hook
 

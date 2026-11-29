@@ -9,6 +9,8 @@ import {comparePng} from "./adapters/png.js";
 import {inspectBinary} from "./adapters/binary.js";
 import {auditResults} from "./audit.js";
 import {verifyContract} from "./contract.js";
+import {providers} from "./providers.js";
+import {ioParity} from "./io-parity.js";
 const help=`REX — agent-native fidelity layer
   compare|direct|gate <reference.json> <target.json>
   drift <reference.json> <previous.json> <target.json>
@@ -20,6 +22,8 @@ const help=`REX — agent-native fidelity layer
   evidence <records.json>
   director <history.json>
   inspect <binary-file>
+  providers <descriptor.json>
+  io <reference.json> <target.json>
   contract <reference.json> <target.json>
   audit <required-modalities.json> <reports.json>
 Exit 0: report or passing gate; 1: gate/audit/session mismatch; 2: invalid input/error.`;
@@ -28,7 +32,7 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
@@ -44,10 +48,12 @@ try{
       case "evidence":result=evidence(await load(a));break;
       case "director":result=decide(await load(a));break;
       case "inspect":result=await inspectBinary(a);break;
+      case "providers":result=providers(await load(a));break;
+      case "io":result=ioParity(await load(a),await load(b));break;
       case "contract":result=verifyContract(await load(a),await load(b));break;
       case "audit":result=auditResults(await load(a),await load(b));break;
     }
     console.log(JSON.stringify(result,null,2));
-    if(["gate","audit","contract"].includes(command)&&!result.pass||command==="session-check"&&result.decision.action!=="complete")process.exitCode=1;
+    if(["gate","audit","contract","io"].includes(command)&&!result.pass||command==="session-check"&&result.decision.action!=="complete")process.exitCode=1;
   }
 }catch(error){console.error("REX: "+error.message);process.exitCode=2;}

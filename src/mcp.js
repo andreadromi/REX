@@ -7,11 +7,15 @@ import {drift} from "./drift.js";
 import {motion,behavior,evidence,decide} from "./intelligence.js";
 import {auditResults} from "./audit.js";
 import {verifyContract} from "./contract.js";
+import {providers} from "./providers.js";
+import {ioParity} from "./io-parity.js";
 const server=new Server({name:"rex-fidelity",version:"0.3.0"},{capabilities:{tools:{}}});
 const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
 const pair=(type)=>schema({reference:type,target:type,options:opts},["reference","target"]);
 const definitions=[
+  ["rex_providers","Route authorized analysis to existing or planned providers without executing tools.",schema({descriptor:object,available:array},["descriptor"]),a=>providers(a.descriptor,a.available)],
+  ["rex_io","Compare supplied observed input/output fixtures for CLI, APIs, formats and deterministic simulations.",pair(object),a=>ioParity(a.reference,a.target)],
   ["rex_drift","Detect regressions between successive measured captures.",schema({reference:object,previous:object,target:object,options:opts},["reference","previous","target"]),a=>drift(a.reference,a.previous,a.target,a.options)],
   ["rex_compare","Compare supplied structured UI snapshots.",pair(object),a=>compare(a.reference,a.target,a.options)],
   ["rex_direct","Prioritize corrections to measured discrepancies.",pair(object),a=>direct(compare(a.reference,a.target,a.options))],
