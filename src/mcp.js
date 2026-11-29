@@ -11,6 +11,7 @@ import {providers} from "./providers.js";
 import {ioParity} from "./io-parity.js";
 import {ghidraQuery} from "./ghidra.js";
 import {explorationPlan} from "./explorer.js";
+import {correctionPlan} from "./correction.js";
 import {remoteGhidra,remoteConfig} from "./remote.js";
 import {readFile} from "node:fs/promises";
 const server=new Server({name:"rex-fidelity",version:"0.3.0"},{capabilities:{tools:{}}});
@@ -18,6 +19,7 @@ const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
 const pair=(type)=>schema({reference:type,target:type,options:opts},["reference","target"]);
 const definitions=[
+  ["rex_correction","Prioritize corrections and regressions from independently evaluated reference-contract observations.",schema({reference:object,previous:{type:["object","null"]},target:object,options:opts},["reference","target"]),a=>correctionPlan(a.reference,a.previous,a.target,a.options)],
   ["rex_explore","Plan shortest known replay routes to unexplored approved actions; does not execute actions.",schema({model:object,options:opts},["model"]),a=>explorationPlan(a.model,a.options)],
   ["rex_ghidra","Query bounded function relationships from a supplied authorized Ghidra report.",schema({report:object,expectedSha256:{type:"string"},focus:{type:"string"},limit:{type:"integer",minimum:1,maximum:100}},["report"]),a=>ghidraQuery(a.report,{expectedSha256:a.expectedSha256,focus:a.focus,limit:a.limit})],
   ["rex_providers","Route authorized analysis to existing or planned providers without executing tools.",schema({descriptor:object,available:array},["descriptor"]),a=>providers(a.descriptor,a.available)],

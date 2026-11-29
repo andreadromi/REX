@@ -24,3 +24,5 @@ Ghidra provider: eight focused importer tests passed in Node.js 22.16.0; reposit
 Remote report client/server: two Node.js 22.16.0 test cases with multiple assertions passed using a real loopback HTTP server and synthetic Ghidra report. Remote MCP and production HTTPS deployment are not yet tested.
 
 Autonomous Explorer planner: ten synchronous tests passed in isolated JavaScript. Browser/native execution not yet connected.
+
+Correction Director: seven synchronous tests passed using the actual contract comparators in isolated JavaScript. Agent integration and combined runtime tests pending.

@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {correctionPlan} from "../src/correction.js";
+const make=(outputs)=>({schemaVersion:1,scenarios:Object.entries(outputs).map(([id,out])=>({id,required:["io"],observations:{io:{schemaVersion:1,cases:[{id:"case",input:"test",status:"observed",output:out}]}}}))});
+const reference=make({a:1,b:2}),before=make({a:0,b:2}),after=make({a:1,b:0});
+test("equal contract completes",()=>assert.ok((()=>correctionPlan(reference,before,reference).decision==="complete_within_contract")()));
+test("same count regression prioritized",()=>assert.ok((()=>{const r=correctionPlan(reference,before,after);return r.decision==="repair_regression"&&r.changes.fixed[0].scenario==="a"&&r.changes.regressed[0].scenario==="b"})()));
+test("missing evidence never called fixed",()=>assert.ok((()=>{const r=correctionPlan(reference,before,make({b:2}));return !r.pass&&r.changes.obscured[0].scenario==="a"&&r.decision==="collect_evidence"})()));
+test("initial evaluation works",()=>assert.ok((()=>correctionPlan(reference,null,before).decision==="correct")()));
+test("unexpected scenario fails",()=>assert.ok((()=>!correctionPlan(reference,reference,make({a:1,b:2,c:3})).pass)()));
+test("bounded output",()=>assert.ok((()=>correctionPlan(reference,null,make({a:0,b:0}),{limit:1}).tasks.length===1)()));
+test("invalid limit rejected",()=>assert.ok((()=>{try{correctionPlan(reference,null,before,{limit:0});return false}catch{return true}})()));
