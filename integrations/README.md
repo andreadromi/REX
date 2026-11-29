@@ -11,3 +11,7 @@ The example is opt-in. Set REX_SESSION to an initialized local session and REX_T
 ## Persistent mission MCP (opt-in)
 
 Initialize an approved mission via CLI. At MCP startup, set REX_MISSION_DIR to its absolute path and REX_MISSION_POLICY_HASH to the policyHash returned by mission-init. Default REX_MISSION_MODE is read; explicitly choose write to enable rex_mission_record. The agent cannot choose the mission directory or change its policy through these tools. Read rex_mission_status first, then submit measured observations with the current expectedAttempt. A stale attempt is rejected under the session lock. The selected directory must remain private and trusted. No tool executes programs or proves that submitted observations are authentic. Handler tests passed in Node.js; MCP transport and real client compatibility still await testing.
+
+## Generate a configuration fragment
+
+`node src/cli.js doctor` reports entrypoints and dependency resolution, not client connectivity. `node src/cli.js prepare-agent claude-code ./rex-agent-config` generates a configuration fragment with absolute Node/REX paths and a skill in a new output directory. Substitute `codex` or `cursor`. It refuses existing output directories and never edits real client configurations. Review and merge manually. MCP SDK installation is still required for MCP use; exact client compatibility remains unvalidated. Five Node.js tests passed for generation, safe output, and diagnostics.

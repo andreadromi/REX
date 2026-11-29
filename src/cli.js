@@ -14,6 +14,7 @@ import {inspectArtifact} from "./artifact.js";
 import {inspectElf} from "./elf.js";
 import {inspectMacho} from "./macho.js";
 import {inspectNative} from "./native.js";
+import {doctor,prepareAgent} from "./setup.js";
 import {nativeEvidence} from "./native-evidence.js";
 import {ioParity} from "./io-parity.js";
 import {captureRuntime} from "./runtime.js";
@@ -26,6 +27,8 @@ import {fuseEvidence} from "./fusion.js";
 import {correctionPlan} from "./correction.js";
 import {initMission,recordMission,missionStatus} from "./mission-session.js";
 const help=`REX — agent-native fidelity layer
+  doctor
+  prepare-agent <claude-code|codex|cursor> <new-output-dir>
   compare|direct|gate <reference.json> <target.json>
   drift <reference.json> <previous.json> <target.json>
   session-init <session-dir> <reference.json>
@@ -65,11 +68,13 @@ try{
   const [command,...args]=process.argv.slice(2);
   if(command==="--help"||command==="help"||!command){console.log(help);}
   else{
-    const count={"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
+    const count={doctor:0,"prepare-agent":2,"remote-native":2,"native-evidence":2,"inspect-native":1,"inspect-macho":1,"inspect-elf":1,"runtime-contract":1,"capture-runtime":1,"mission-init":2,"mission-step":2,"mission-status":1,fuse:1,"design-profile":1,"design-diff":2,"explore-web":1,correction:3,explore:1,"remote-check":1,"remote-ghidra":2,artifact:1,providers:1,io:2,contract:2,drift:3,compare:2,direct:2,gate:2,"session-init":2,"session-check":2,"capture-web":2,pixels:2,motion:2,behavior:2,evidence:1,director:1,inspect:1,audit:2};
     if(!Object.hasOwn(count,command)||args.length!==count[command])throw Error(help);
     const [a,b]=args;
     let result;
     switch(command){
+      case "doctor":result=await doctor();break;
+      case "prepare-agent":result=await prepareAgent(a,b);break;
       case "compare":case "direct":case "gate":{const r=compare(await load(a),await load(b));result=command==="direct"?direct(r):r;break;}
       case "drift":result=drift(await load(a),await load(b),await load(args[2]));break;
       case "session-init":result=await initialize(a,await load(b));break;

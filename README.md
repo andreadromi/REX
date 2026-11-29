@@ -2,7 +2,7 @@
 
 **An agent-native evidence and fidelity engine.** REX is a component for AI coding agents, not a desktop app. It helps maintain a measurable reference, reduce design drift, and keep corrections grounded in observed evidence.
 
-Development prototype **0.4.0**. Private repository; public release and license review pending.
+Development prototype **0.5.0**. Private repository; public release and license review pending.
 
 ## Implemented components
 
@@ -132,3 +132,7 @@ Use `mission-init`, `mission-step` and `mission-status` to keep an approved refe
 `inspect-native` dispatches ELF, PE and thin/universal Mach-O from bytes. See [native structural analysis](docs/native.md). PE imports/exports, managed code and decompilation are not implemented.
 
 The opt-in remote native provider now performs actual bounded static parsing of operator-staged ELF, PE and Mach-O files on request. It does not execute binaries or support uploads. See [remote setup](docs/remote.md).
+
+## Setup diagnostics
+
+`doctor` checks entrypoints and dependency resolution. `prepare-agent` generates configuration fragments for Claude Code, Codex or Cursor without modifying existing agent settings. See [integration instructions](integrations/README.md). This is not yet a universal one-command installer.

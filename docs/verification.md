@@ -52,3 +52,5 @@ Unified native parser: 5/5 Node.js tests passed on Linux, including real cross-c
 Native evidence bridge: combined 8/8 new native and bridge tests passed in Node 22 on Linux, including compiled PE, ELF and universal Mach-O fixtures. Exact source blob hashes checked. CLI transport remains untested in this run.
 
 Native/remote combined suite: 13/13 passed on Node.js 22 Linux, including actual loopback HTTP parsing, digest mismatch, symlink refusal, authentication and default-disabled mode. CLI/MCP SDK transport and production deployment are not tested by this suite.
+
+Native, remote and setup combined suite: 18/18 passed in Node.js 22.16.0 on Linux. Setup tests exercise file generation and dependency resolution without touching user client configs. This is a selected suite, not a full repository or MCP handshake run.

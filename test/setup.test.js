@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {agentConfig,prepareAgent,doctor} from "../src/setup.js";
+import {mkdtemp,mkdir,writeFile,readFile,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+async function fixture(fn){const dir=await mkdtemp(join(tmpdir(),"rex-setup-"));try{const directory=join(dir,"rex with spaces");await mkdir(join(directory,"src"),{recursive:true});await writeFile(join(directory,"src","mcp.js"),"// fixture");await writeFile(join(directory,"src","cli.js"),"// fixture");await writeFile(join(directory,"SKILL.md"),"# Skill\n");await writeFile(join(directory,"package.json"),"{}");await fn(dir,directory);}finally{await rm(dir,{recursive:true,force:true});}}
+test("JSON configuration preserves paths with spaces",()=>fixture(async(dir,directory)=>{for(const agent of ["claude-code","cursor"]){const r=agentConfig(agent,{directory});const s=JSON.parse(r.content).mcpServers.rex;assert.equal(s.command,process.execPath);assert.deepEqual(s.args,[join(directory,"src","mcp.js")]);}}));
+test("Codex fragment has quoted command and argument",()=>fixture(async(dir,directory)=>{const r=agentConfig("codex",{directory});assert.match(r.content,/^\[mcp_servers.rex\]/);assert.ok(r.content.includes(JSON.stringify(join(directory,"src","mcp.js"))));}));
+test("setup writes only new output and never overwrites",()=>fixture(async(dir,directory)=>{const output=join(dir,"out");const r=await prepareAgent("claude-code",output,{directory});assert.equal(r.readyForReview,true);assert.equal(await readFile(join(output,"SKILL.md"),"utf8"),"# Skill\n");const original=await readFile(join(output,"claude-mcp.json"),"utf8");await assert.rejects(prepareAgent("cursor",output,{directory}),/EEXIST/);assert.equal(await readFile(join(output,"claude-mcp.json"),"utf8"),original); }));
+test("diagnostics distinguish entrypoints and dependency resolution",()=>fixture(async(dir,directory)=>{const r=await doctor({directory});assert.equal(r.coreAvailable,true);assert.equal(r.files.skill,true);assert.ok(["resolved","missing_or_unresolvable"].includes(r.dependencies.mcp));assert.equal(r.mcpCandidate,r.dependencies.mcp==="resolved");}));
+test("unsupported agents and relative or control-character paths refused",()=>{assert.throws(()=>agentConfig("unknown"));assert.throws(()=>agentConfig("codex",{directory:"relative"}));assert.throws(()=>agentConfig("codex",{directory:join(tmpdir(),"bad\npath")}));});

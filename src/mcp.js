@@ -19,7 +19,7 @@ import {missionTools} from "./mission-tools.js";
 import {runtimeContract} from "./runtime-contract.js";
 import {remoteGhidra,remoteConfig,remoteNative} from "./remote.js";
 import {readFile} from "node:fs/promises";
-const server=new Server({name:"rex-fidelity",version:"0.4.0"},{capabilities:{tools:{}}});
+const server=new Server({name:"rex-fidelity",version:"0.5.0"},{capabilities:{tools:{}}});
 const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
 const pair=(type)=>schema({reference:type,target:type,options:opts},["reference","target"]);
