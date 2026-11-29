@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {parseNm,elfSymbols} from "../src/elf-symbols.js";
+import {mkdtemp,writeFile,readFile,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+test("POSIX nm records retain undefined symbols and bounded output",()=>{const r=parseNm("foo T 100 10\nputs U         \n",{limit:1});assert.equal(r.total,2);assert.equal(r.truncated,true);assert.equal(r.symbols[0].address,"100");assert.equal(parseNm("puts U         \n").symbols[0].undefined,true);});
+test("unexpected output is refused",()=>{assert.throws(()=>parseNm("malformed symbol\n"),/Unsupported/);assert.throws(()=>parseNm("foo T 100",{limit:0}),/limit/);});
+test("real ELF static and dynamic symbol inventory",{skip:process.env.REX_NM_TEST!=="1"},async()=>{const dir=await mkdtemp(join(tmpdir(),"rex-symbols-test-"));try{const c=join(dir,"fixture.c"),bin=join(dir,"fixture");await writeFile(c,"#include <stdio.h>\nint helper(void){return puts(\"fixture\");}\nint main(void){return helper();}\n");execFileSync("cc",["-O0",c,"-o",bin]);const expectedSha256=createHash("sha256").update(await readFile(bin)).digest("hex"),options={approved:true,expectedSha256};const s=await elfSymbols(bin,options);assert.ok(s.symbols.some(x=>x.name==="helper"&&x.type==="T"));assert.ok(s.symbols.some(x=>x.name==="main"));const d=await elfSymbols(bin,{...options,dynamic:true});assert.ok(d.symbols.some(x=>x.name.startsWith("puts")&&x.undefined));assert.equal(d.artifactSha256,expectedSha256);await assert.rejects(elfSymbols(bin,{...options,expectedSha256:"0".repeat(64)}),/digest mismatch/);await assert.rejects(elfSymbols(bin,{...options,approved:false}),/approval/);}finally{await rm(dir,{recursive:true,force:true});}});
