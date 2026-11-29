@@ -1,6 +1,6 @@
 export function designProfile(snapshot){
-  if(!snapshot||snapshot.schemaVersion!==1||!["pt","css-px"].includes(snapshot.unit)||!Array.isArray(snapshot.states)||!snapshot.states.length||snapshot.states.length>1000)throw TypeError("Invalid design snapshot");
-  const allowed=new Set(["color","backgroundColor","fill","stroke","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","borderRadius","cornerRadius","borderWidth","borderColor","boxShadow","opacity","paddingTop","paddingRight","paddingBottom","paddingLeft","gap","material","blur","backdropFilter"]);
+  if(!snapshot||snapshot.schemaVersion!==1||!["pt","css-px","device-px"].includes(snapshot.unit)||!Array.isArray(snapshot.states)||!snapshot.states.length||snapshot.states.length>1000)throw TypeError("Invalid design snapshot");
+  const allowed=new Set(["color","backgroundColor","fill","stroke","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","borderRadius","cornerRadius","borderWidth","borderColor","boxShadow","opacity","padding","paddingTop","paddingRight","paddingBottom","paddingLeft","gap","display","alignItems","justifyContent","material","blur","backdropFilter"]);
   const properties=new Map(),roles=new Map(),ids=new Set();let elements=0,measurements=0;
   const lex=(a,b)=>a<b?-1:a>b?1:0;
   const record=(map,key,value)=>{if(!map.has(key))map.set(key,new Map());const bucket=map.get(key),token=JSON.stringify(value);bucket.set(token,{value,count:(bucket.get(token)?.count??0)+1});};
