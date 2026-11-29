@@ -89,3 +89,7 @@ REX_RUNTIME_NATIVE_TEST=1 node --test test/runtime-native.test.js
 ```
 
 These commands run scoped acceptance checks; zero failures and zero skips in the selected runs are required. The newly added browser drift/recovery test has not been executed with the official Node Playwright/pngjs stack in this environment. The native runtime test was rerun and passed 1/1. macOS and Windows native capture, real Ghidra/JADX/ILSpy, remote deployment and end-to-end benchmark remain separate release gates. Do not make the repository public on the strength of a test count or estimated percentage alone.
+
+### MCP catalog and dispatch acceptance
+
+The production catalog is now importable separately from the SDK transport. All 26 default tool handlers accept valid fixtures and reject missing/extra top-level arguments; three optional persistent mission handlers and two optional remote handlers are exercised through the same dispatcher. Remote calls use a real authenticated loopback report server; persistent writes require explicit operator mode and reject stale attempts. Four fixed-tolerance tools no longer advertise ignored options (motion profile, IO, behavior, contract). Focused suite: 12/12. Reconstructed Linux suite with native runtime, TLS and compiled/archive opt-ins: 376 tests, 370 passed, zero failed, six skipped. The additional skip is the newly added browser correction integration test. The SDK transport and actual agent clients are still unverified; do not confuse catalog coverage with MCP protocol or client acceptance.
