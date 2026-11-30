@@ -2,6 +2,25 @@
 
 This checklist supersedes informal completion percentages. Do not mark a capability complete based on a mock, an installed executable, or an agent's assertion. Each release gate requires a real execution and evidence appropriate to its declared scope. No new feature families until the outstanding gates are resolved.
 
+## Current verified status (2026-11-30)
+
+The full Linux suite passed **467/467, zero failures and zero skips** at commit ad4cd65. See [acceptance results](acceptance-results.md) for the exact CI evidence and limitations. The repository is public under MIT and includes a lockfile.
+
+| Gate | Current status |
+|---|---|
+| CLI/core, runtime, browser, motion, pixels, exploration, MCP transport | Scoped automated integration acceptance passed |
+| Ghidra headless call-edge fixture | Passed; selected-function pseudocode acceptance remains open |
+| Live REA provider | Operator-reported smoke test; all-provider acceptance not established |
+| Claude Code/Codex/Cursor | Full approved mission and stop/budget acceptance remains open |
+| macOS/Windows native UI | Actual platform acceptance open |
+| JADX/ILSpy | Actual engine acceptance open |
+| Remote deployment | Loopback TLS passed; external deployment open |
+| End-to-end app and benchmark | Open |
+
+## Historical development evidence (before full Linux acceptance)
+
+The following entries preserve earlier test records, including former blockers, private-repository status and pre-release hygiene tasks. They are historical, not current release status. The current table and linked acceptance evidence supersede them.
+
 ## Evidence recorded in this environment
 
 - All 65 test files reconstructed from the repository, 346 tests, 341 passed, zero failed, five skipped; all test/source blobs in the local test suite checked against the staged tree.
