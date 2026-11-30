@@ -6,7 +6,7 @@ import {StdioClientTransport} from "@modelcontextprotocol/sdk/client/stdio.js";
 
 test("real MCP stdio: one REX server discovers subordinate fixture and preserves core verification",async()=>{
  const rex=fileURLToPath(new URL("../src/mcp.js",import.meta.url));
- const rea=fileURLToPath(new URL("./fixtures/rea-mcp-fixture.mjs",import.meta.url));
+ const rea=fileURLToPath(new URL("../fixtures/rea-mcp-fixture.mjs",import.meta.url));
  const client=new Client({name:"rex-unified-test",version:"1.0.0"},{capabilities:{}});
  const transport=new StdioClientTransport({command:process.execPath,args:[rex],env:{...process.env,REX_REA_COMMAND:process.execPath,REX_REA_ARGS:JSON.stringify([rea])},stderr:"inherit"});
  try{
