@@ -26,3 +26,7 @@ Collect a reference inventory before promising completion. Use rex_compile_goal 
 ## Fresh web mission verification
 
 For approved disposable local web fixtures, use `draft-web-mission` to generate a reviewable measured baseline and pin the target URL, selectors, actions, probes and any motion exclusion. After approval and mission initialization, use `capture-web-mission-step` with the approved policy hash and current attempt to collect new target evidence; never replace it with a previous passing screenshot. Use `next-iteration` to direct the next correction. A failed or missing measurement is incomplete. Before reporting completion after any edit, capture and verify again. Respect the operator's limits. No live browser compatibility guarantee is implied.
+
+## Unified analysis engine (optional REA provider)
+
+Register only REX, not a separate REA agent server. Start with rex_engine_status. Use rex_compile_goal and rex_providers for the approved scope; discover the needed provider capability with rex_analysis_discover, then call rex_analysis_call with its exact arguments, authorized artifact digest and claim. The response preserves provider content and returns a conservative evidence observation for rex_fuse. A response digest proves what was returned, not the truth or identity of the artifact. Independently measure required observations before marking them observed. Use rex_contract, rex_audit and the approved persistent mission to decide completion. Provider failures or missing capabilities remain incomplete. Never bypass permission or budget limits.

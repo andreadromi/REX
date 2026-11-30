@@ -62,6 +62,6 @@ if(env.REX_REMOTE_CONFIG){
   definitions.push(["rex_remote_native","Request structural analysis of an authorized pre-staged artifact from the configured server. No upload or binary execution.",schema({sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"}},["sha256"]),a=>remoteNative(config,a.sha256,env)]);
   definitions.push(["rex_remote_ghidra","Retrieve a previously staged authorized Ghidra report from the configured server by artifact digest. No upload or execution.",schema({sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},focus:{type:"string"},limit:{type:"integer",minimum:1,maximum:100}},["sha256"]),a=>remoteGhidra(config,a.sha256,{focus:a.focus,limit:a.limit},env)]);
 }
-definitions.push(...await reaToolDefinitions(env));
+definitions.push(...await reaToolDefinitions(env,undefined,definitions.map(d=>d[0])));
 return definitions;
 }

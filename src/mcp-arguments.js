@@ -22,6 +22,7 @@ export async function invokeTool(definitions,params){
     const passthrough=def.length>4&&def[4]?.passthrough;
     const args=passthrough?(params.arguments??{}):validateToolArguments(def[2],params.arguments===undefined?{}:params.arguments);
     const result=await def[3](args);
+    if(def[4]?.mcpResult)return result;
     return {content:[{type:"text",text:JSON.stringify(result)}]};
   }catch(error){return {isError:true,content:[{type:"text",text:error instanceof Error?error.message:"Tool execution failed"}]};}
 }

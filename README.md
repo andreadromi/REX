@@ -6,7 +6,7 @@ With optional [REA](https://github.com/anthropics/rea) integration, REX gains 20
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js 20+](https://img.shields.io/badge/node-20%2B-green.svg)](https://nodejs.org)
-[![Tests: 463](https://img.shields.io/badge/tests-463%20pass-brightgreen.svg)](#test-coverage)
+[![Tests: 463](https://img.shields.io/badge/tests-446%20pass%20%2F%2017%20skip-blue.svg)](#test-coverage)
 
 ## Install
 
@@ -76,10 +76,11 @@ Every REA tool call is wrapped with evidence metadata — digest, timing, proven
 Set `REX_REA_COMMAND` to point to your REA MCP server:
 
 ```sh
-export REX_REA_COMMAND="node /path/to/rea/src/mcp.js"
+export REX_REA_COMMAND="node"
+export REX_REA_ARGS='["/path/to/rea/src/mcp.js"]'
 ```
 
-REX connects to REA at startup, discovers all available tools, and exposes them as `rex_rea_*` through its MCP server. No manual tool registration needed.
+Register only REX as the agent MCP server. REA is launched internally on demand, and its capabilities are discovered through `rex_analysis_discover` and invoked through `rex_analysis_call`. Begin with `rex_engine_status`. Core REX tools remain visible regardless of REA availability. Provider output is evidence input, not an automatic fidelity pass.
 
 </details>
 
@@ -92,7 +93,7 @@ REX connects to REA at startup, discovers all available tools, and exposes them 
 - **macOS accessibility** window tree and screenshot capture
 
 ### Agent workflow
-- **26 core MCP tools** + mission tools + remote tools + REA bridge tools
+- **26 core MCP tools** + mission tools + remote tools + unified analysis tools
 - **Persistent missions** that survive across agent sessions
 - **AutoGoal** generates completion criteria from reference inventory
 - **Correction director** prioritizes regressions and missing evidence
@@ -161,7 +162,7 @@ AI Agent (Claude Code / Cursor / Codex)
 REX MCP Server ──── 26 core tools (compare, drift, evidence, mission...)
     |                 + mission tools (status, record, iterate)
     |                 + remote tools (ghidra, native — when configured)
-    |                 + REA bridge tools (200+ — when REA configured)
+    |                 + 3 unified analysis tools (200+ potential provider capabilities)
     |
     | MCP (stdio)
     v
@@ -172,7 +173,7 @@ REX orchestrates. REA provides deep analysis. Every tool call generates tracked 
 
 ## Contributing
 
-PRs welcome. Run `npm test` before submitting — all 463 tests must pass.
+PRs welcome. Run `npm test` before submitting — all enabled tests must pass.
 
 ```sh
 git clone https://github.com/andreadromi/REX.git
@@ -188,7 +189,7 @@ npm test
 3. **Path-based APIs**: `inspectMacho`/`inspectNative` accept file paths, not Buffers. Lower-level `machoStructure`/`peStructure` accept `Uint8Array`.
 4. **Optional deps for full test suite**: 17 tests skip without Playwright and pngjs.
 5. **Ghidra/JADX/ILSpy**: Provider routing lists them but runtime validation pending.
-6. **REA bridge**: Requires REA installed separately. Tools with `additionalProperties: true` schemas may need direct REA access.
+6. **REA bridge**: Requires REA installed separately. Actual provider schemas are returned by discovery and passed through to REA. Real REA end-to-end acceptance remains required.
 
 ## License
 
