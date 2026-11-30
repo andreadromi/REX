@@ -80,7 +80,26 @@ export REX_REA_COMMAND="node"
 export REX_REA_ARGS='["/path/to/rea/src/mcp.js"]'
 ```
 
-Register only REX as the agent MCP server. REA is launched internally on demand, and its capabilities are discovered through `rex_analysis_discover` and invoked through `rex_analysis_call`. Begin with `rex_engine_status`. Core REX tools remain visible regardless of REA availability. Provider output is evidence input, not an automatic fidelity pass.
+Register only REX as the agent MCP server. In Claude Code or Cursor, configure the REX entry in your project MCP JSON (substitute your actual absolute paths; merge existing unrelated servers):
+
+```json
+{
+  "mcpServers": {
+    "rex": {
+      "command": "node",
+      "args": ["/absolute/path/to/REX/src/mcp.js"],
+      "env": {
+        "REX_REA_COMMAND": "node",
+        "REX_REA_ARGS": "[\"/absolute/path/to/REA/src/mcp.js\"]"
+      }
+    }
+  }
+}
+```
+
+Remove only the standalone REA registration from the same agent configuration if you want one engine. Restart the agent, then call `rex_engine_status` and check `coreTools` and `providerToolCount`. For Codex, set the same two variables in `[mcp_servers.rex.env]`. Do not replace the REX MCP command with REA's entrypoint.
+
+ REA is launched internally on demand, and its capabilities are discovered through `rex_analysis_discover` and invoked through `rex_analysis_call`. Begin with `rex_engine_status`. Core REX tools remain visible regardless of REA availability. Provider output is evidence input, not an automatic fidelity pass.
 
 </details>
 
@@ -112,12 +131,12 @@ Register only REX as the agent MCP server. REA is launched internally on demand,
 | Browser capture (Playwright) | Experimental |
 | macOS AX adapter | Experimental |
 | Ghidra/JADX/ILSpy wrappers | Experimental |
-| Test suite | **463 tests, 0 fail** |
+| Test suite | **463 baseline tests, 0 fail** |
 
 ## Quick start
 
 ```sh
-npm test                                           # run all 463 tests
+npm test                                           # run the current test suite
 node src/cli.js --help                             # list commands
 node src/cli.js inspect /path/to/binary            # inspect any binary
 node src/cli.js compare ref.json target.json       # compare snapshots
@@ -125,6 +144,8 @@ node src/cli.js providers descriptor.json           # route to providers
 ```
 
 ## Test coverage
+
+Historical baseline (before the unified REA refactor):
 
 463 tests, 446 pass, 0 fail, 17 skipped (skipped require optional deps: Playwright, pngjs).
 

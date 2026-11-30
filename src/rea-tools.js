@@ -42,7 +42,7 @@ export async function reaToolDefinitions(env=process.env,bridge=createReaBridge(
     const started=Date.now(),result=await bridge.call(tool,args);
     const resultDigest=digest(result),inputDigest=digest(args);
     // This attests the returned response, NOT the truth of a provider claim or the artifact identity.
-    const observation={id:"rea-response-"+resultDigest,claim,provider:"rea",source:"sha256:"+resultDigest,artifactSha256:artifactSha256.toLowerCase(),status:"inferred",value:{tool,inputDigest,resultDigest}};
+    const observation={id:"rea-response-"+digest({tool,inputDigest,resultDigest,artifactSha256:artifactSha256.toLowerCase(),claim}),claim,provider:"rea",source:"sha256:"+resultDigest,artifactSha256:artifactSha256.toLowerCase(),status:"inferred",value:{tool,inputDigest,resultDigest}};
     if(result.isError){observation.status="unknown";delete observation.value;}
     const metadata={engine:"REX",provider:"REA",tool,elapsedMs:Date.now()-started,inputDigest,resultDigest,artifactScope:"caller-supplied, not independently verified",observation,next:"Use rex_fuse with independently measured observations, then rex_contract and rex_audit. Do not promote provider output to observed automatically."};
     return {...result,content:[...(result.content||[]),{type:"text",text:JSON.stringify(metadata)}]};

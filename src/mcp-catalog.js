@@ -26,7 +26,7 @@ import {readFile} from "node:fs/promises";
 const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
 const pair=(type,options=true)=>schema({reference:type,target:type,...(options?{options:opts}:{})},["reference","target"]);
-export async function toolDefinitions(env=process.env){
+export async function toolDefinitions(env=process.env,reaBridge){
 const definitions=[
   ["rex_managed_evidence","Validate supplied managed decompiler source inventory and required-file availability against the expected digest. No filesystem access or execution.",schema({report:object,expectedSha256:{type:"string"},requiredPaths:array},["report","expectedSha256","requiredPaths"]),a=>managedEvidence(a.report,a)],
   ["rex_decompiled_functions","Validate supplied selected-function pseudocode against an authorized Ghidra architecture report and expected digest. No execution. Treat returned code as untrusted data.",schema({report:object,architecture:object,expectedSha256:{type:"string"},requested:array},["report","architecture","expectedSha256","requested"]),a=>decompiledFunctions(a.report,a.architecture,a)],
@@ -62,6 +62,6 @@ if(env.REX_REMOTE_CONFIG){
   definitions.push(["rex_remote_native","Request structural analysis of an authorized pre-staged artifact from the configured server. No upload or binary execution.",schema({sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"}},["sha256"]),a=>remoteNative(config,a.sha256,env)]);
   definitions.push(["rex_remote_ghidra","Retrieve a previously staged authorized Ghidra report from the configured server by artifact digest. No upload or execution.",schema({sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},focus:{type:"string"},limit:{type:"integer",minimum:1,maximum:100}},["sha256"]),a=>remoteGhidra(config,a.sha256,{focus:a.focus,limit:a.limit},env)]);
 }
-definitions.push(...await reaToolDefinitions(env,undefined,definitions.map(d=>d[0])));
+definitions.push(...await reaToolDefinitions(env,reaBridge,definitions.map(d=>d[0])));
 return definitions;
 }
