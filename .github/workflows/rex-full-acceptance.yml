@@ -1,0 +1,68 @@
+name: REX full integration acceptance
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      REX_TLS_TEST: "1"
+      REX_NM_TEST: "1"
+      REX_ELF_DEPS_TEST: "1"
+      REX_ELF_TEST: "1"
+      REX_MACHO_TEST: "1"
+      REX_NATIVE_TEST: "1"
+      REX_PACKAGE_TEST: "1"
+      REX_RUNTIME_NATIVE_TEST: "1"
+      REX_WEB_TEST: "1"
+      REX_MOTION_BROWSER_TEST: "1"
+      REX_WEB_EXPLORER_TEST: "1"
+      REX_MCP_PROBE_TEST: "1"
+      REX_GHIDRA_TEST: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install native fixture tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm lld build-essential binutils unzip openssl
+          command -v clang llvm-objdump lld-link cc readelf nm unzip openssl python3
+      - run: npm ci
+      - name: Install Chromium and dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Install pinned official Ghidra
+        shell: bash
+        run: |
+          archive="$RUNNER_TEMP/ghidra.zip"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_11.3.2_build/ghidra_11.3.2_PUBLIC_20250415.zip
+          echo "99d45035bdcc3d6627e7b1232b7b379905a9fad76c772c920602e2b5d8b2dac2  $archive" | sha256sum --check
+          unzip -q "$archive" -d "$RUNNER_TEMP/ghidra"
+          echo "GHIDRA_HOME=$RUNNER_TEMP/ghidra/ghidra_11.3.2_PUBLIC" >> "$GITHUB_ENV"
+      - name: Run full acceptance suite without skips
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          java -version
+          test -x "$GHIDRA_HOME/support/analyzeHeadless"
+          node --test --test-reporter=tap | tee "$RUNNER_TEMP/rex-acceptance.tap"
+          grep -Eq '^# fail 0$' "$RUNNER_TEMP/rex-acceptance.tap"
+          grep -Eq '^# skipped 0$' "$RUNNER_TEMP/rex-acceptance.tap"
+          grep -E '^# (tests|pass|fail|skipped) ' "$RUNNER_TEMP/rex-acceptance.tap" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rex-full-acceptance-tap
+          path: ${{ runner.temp }}/rex-acceptance.tap
+          if-no-files-found: ignore
