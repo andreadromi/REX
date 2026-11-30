@@ -21,6 +21,7 @@ import {proposeExploration} from "./discovery.js";
 import {missionTools} from "./mission-tools.js";
 import {runtimeContract} from "./runtime-contract.js";
 import {remoteGhidra,remoteConfig,remoteNative} from "./remote.js";
+import {reaToolDefinitions} from "./rea-tools.js";
 import {readFile} from "node:fs/promises";
 const object={type:"object"},array={type:"array"},opts={type:"object"};
 const schema=(properties,required)=>({type:"object",properties,required,additionalProperties:false});
@@ -61,5 +62,6 @@ if(env.REX_REMOTE_CONFIG){
   definitions.push(["rex_remote_native","Request structural analysis of an authorized pre-staged artifact from the configured server. No upload or binary execution.",schema({sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"}},["sha256"]),a=>remoteNative(config,a.sha256,env)]);
   definitions.push(["rex_remote_ghidra","Retrieve a previously staged authorized Ghidra report from the configured server by artifact digest. No upload or execution.",schema({sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},focus:{type:"string"},limit:{type:"integer",minimum:1,maximum:100}},["sha256"]),a=>remoteGhidra(config,a.sha256,{focus:a.focus,limit:a.limit},env)]);
 }
+definitions.push(...await reaToolDefinitions(env));
 return definitions;
 }

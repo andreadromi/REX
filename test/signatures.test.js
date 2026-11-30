@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {identifyBytes} from "../src/signatures.js";
+
+test("ELF signature", () => assert.deepEqual(identifyBytes(new Uint8Array([0x7f, 0x45, 0x4c, 0x46, 0x00])), {format: "ELF", confidence: "signature"}));
+test("MZ signature", () => assert.deepEqual(identifyBytes(new Uint8Array([0x4d, 0x5a, 0x00])), {format: "MZ", confidence: "signature"}));
+test("Mach-O LE 32", () => assert.deepEqual(identifyBytes(new Uint8Array([0xfe, 0xed, 0xfa, 0xce])), {format: "Mach-O", confidence: "signature"}));
+test("Mach-O BE 32", () => assert.deepEqual(identifyBytes(new Uint8Array([0xce, 0xfa, 0xed, 0xfe])), {format: "Mach-O", confidence: "signature"}));
+test("Mach-O LE 64", () => assert.deepEqual(identifyBytes(new Uint8Array([0xfe, 0xed, 0xfa, 0xcf])), {format: "Mach-O", confidence: "signature"}));
+test("Mach-O BE 64", () => assert.deepEqual(identifyBytes(new Uint8Array([0xcf, 0xfa, 0xed, 0xfe])), {format: "Mach-O", confidence: "signature"}));
+test("ambiguous universal Mach-O cafebabe", () => assert.deepEqual(identifyBytes(new Uint8Array([0xca, 0xfe, 0xba, 0xbe])), {format: "ambiguous universal Mach-O or Java class", confidence: "ambiguous"}));
+test("ambiguous universal Mach-O bebafeca", () => assert.deepEqual(identifyBytes(new Uint8Array([0xbe, 0xba, 0xfe, 0xca])), {format: "ambiguous universal Mach-O or Java class", confidence: "ambiguous"}));
+test("ambiguous universal Mach-O cafebabf", () => assert.deepEqual(identifyBytes(new Uint8Array([0xca, 0xfe, 0xba, 0xbf])), {format: "ambiguous universal Mach-O or Java class", confidence: "ambiguous"}));
+test("ambiguous universal Mach-O bfbafeca", () => assert.deepEqual(identifyBytes(new Uint8Array([0xbf, 0xba, 0xfe, 0xca])), {format: "ambiguous universal Mach-O or Java class", confidence: "ambiguous"}));
+test("DEX signature", () => assert.deepEqual(identifyBytes(new Uint8Array([0x64, 0x65, 0x78, 0x0a])), {format: "DEX", confidence: "signature"}));
+test("ZIP local file header", () => assert.deepEqual(identifyBytes(new Uint8Array([0x50, 0x4b, 0x03, 0x04])), {format: "ZIP", confidence: "signature"}));
+test("ZIP empty archive", () => assert.deepEqual(identifyBytes(new Uint8Array([0x50, 0x4b, 0x05, 0x06])), {format: "ZIP", confidence: "signature"}));
+test("ZIP spanned archive", () => assert.deepEqual(identifyBytes(new Uint8Array([0x50, 0x4b, 0x07, 0x08])), {format: "ZIP", confidence: "signature"}));
+test("PNG signature", () => assert.deepEqual(identifyBytes(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), {format: "PNG", confidence: "signature"}));
+test("PDF signature", () => assert.deepEqual(identifyBytes(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d])), {format: "PDF", confidence: "signature"}));
+test("SQLite signature", () => assert.deepEqual(identifyBytes(new Uint8Array([0x53, 0x51, 0x4c, 0x69, 0x74, 0x65, 0x20, 0x66, 0x6f, 0x72, 0x6d, 0x61, 0x74, 0x20, 0x33, 0x00])), {format: "SQLite", confidence: "signature"}));
+test("WebAssembly signature", () => assert.deepEqual(identifyBytes(new Uint8Array([0x00, 0x61, 0x73, 0x6d])), {format: "WebAssembly", confidence: "signature"}));
+test("unknown bytes", () => assert.deepEqual(identifyBytes(new Uint8Array([0x01, 0x02, 0x03])), {format: "unknown", confidence: "unknown"}));
+test("empty buffer returns unknown", () => assert.deepEqual(identifyBytes(new Uint8Array(0)), {format: "unknown", confidence: "unknown"}));
+test("non-Uint8Array throws TypeError", () => {
+  assert.throws(() => identifyBytes([0x7f]), TypeError);
+  assert.throws(() => identifyBytes("ELF"), TypeError);
+  assert.throws(() => identifyBytes(null), TypeError);
+});
+test("Buffer (Uint8Array subclass) accepted", () => assert.deepEqual(identifyBytes(Buffer.from([0x7f, 0x45, 0x4c, 0x46])), {format: "ELF", confidence: "signature"}));
+test("partial ELF magic (1 byte) returns unknown", () => assert.deepEqual(identifyBytes(new Uint8Array([0x7f])), {format: "unknown", confidence: "unknown"}));
+test("partial PNG magic (4 bytes) returns unknown", () => assert.deepEqual(identifyBytes(new Uint8Array([0x89, 0x50, 0x4e, 0x47])), {format: "unknown", confidence: "unknown"}));

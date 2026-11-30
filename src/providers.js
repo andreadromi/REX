@@ -39,7 +39,16 @@ export function providers(descriptor,available=[]){
     {id:"pywinauto",targets:["windows-ui"],operations:["selected-window UIA inventory","physical pixel goal bridge"],integration:"experimental",requires:"pywinauto"},
     {id:"lief",targets:["native"],operations:["executable structure"],integration:"planned",requires:"lief"},
     {id:"linux-accessibility",targets:["linux-ui"],operations:["accessibility capture"],integration:"planned",requires:"at-spi"},
-    {id:"electron-package",targets:["electron"],operations:["authorized package inventory"],integration:"planned",requires:"asar"}
+    {id:"electron-package",targets:["electron"],operations:["authorized package inventory"],integration:"planned",requires:"asar"},
+    {id:"rea-binary",targets:["native","unknown"],operations:["deep binary analysis","decompilation","call graph","architecture mapping","Frida instrumentation","GDB debugging"],integration:"experimental",requires:"rea"},
+    {id:"rea-android",targets:["android"],operations:["ADB device control","APK analysis","Android class inspection","Frida instrumentation","JEB decompilation"],integration:"experimental",requires:"rea"},
+    {id:"rea-web",targets:["web","electron"],operations:["browser automation","web capture","JavaScript analysis","Electron fuse inspection"],integration:"experimental",requires:"rea"},
+    {id:"rea-managed",targets:["dotnet"],operations:["managed artifact inspection","native boundary verification","IL2CPP metadata"],integration:"experimental",requires:"rea"},
+    {id:"rea-firmware",targets:["native","unknown"],formats:["uefi","firmware"],operations:["firmware extraction","UEFI analysis","device tree inspection"],integration:"experimental",requires:"rea"},
+    {id:"rea-macos-ui",targets:["macos-ui"],operations:["native UI capture","accessibility observation","Apple application graph"],integration:"experimental",requires:"rea"},
+    {id:"rea-windows-ui",targets:["windows-ui"],operations:["native UI capture","desktop application inspection"],integration:"experimental",requires:"rea"},
+    {id:"rea-build",targets:["native","web","android"],operations:["build capture","environment export","build measurement"],integration:"experimental",requires:"rea"},
+    {id:"rea-network",targets:["native","web","unknown"],operations:["packet capture analysis","PCAP inspection","signal decoding"],integration:"experimental",requires:"rea"}
   ];
   const route=detectTarget(descriptor);
   return {...route,providers:catalog.filter(p=>p.targets.some(t=>route.candidates.includes(t))&&(!p.formats||p.formats.includes((descriptor.format??"").toLowerCase()))).map(p=>({...p,availability:p.integration==="planned"?"not_integrated":p.requires===null?"built_in":available.includes(p.requires)?"reported_present":"unverified",ready:p.integration==="implemented"&&p.requires===null})),scope:"routing hints; installed tools and integration readiness are distinct"};

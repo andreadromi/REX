@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {missionPlan} from "../src/mission.js";
-import {initMission,recordMission,missionStatus} from "../src/mission-session.js";
+import {initMission,recordMission,missionStatus,missionCancelled,missionCaptureContext} from "../src/mission-session.js";
 import {mkdtemp,rm,writeFile,chmod,readFile,open} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
@@ -71,3 +71,36 @@ test("initial status provides concrete next observations",()=>withDir(async dir=
   assert.equal(r.pass,false);assert.ok(r.tasks.some(t=>t.category==="contract"));assert.ok(r.tasks.some(t=>t.category==="evidence"));assert.ok(r.tasks.some(t=>t.category==="exploration"));
 }));
 test("irrelevant observation fields rejected",()=>assert.throws(()=>missionPlan(base,{target:target(1),nonce:123}),/Unknown mission/));
+test("missionCancelled returns false when no cancel file exists",()=>withDir(async dir=>{
+  await initMission(dir,base);
+  assert.equal(await missionCancelled(dir),false);
+}));
+test("missionCancelled returns true when loop.cancel exists",()=>withDir(async dir=>{
+  await initMission(dir,base);
+  await writeFile(join(dir,"loop.cancel"),"");
+  assert.equal(await missionCancelled(dir),true);
+}));
+test("missionCaptureContext returns policy, status and maxAttempts",()=>withDir(async dir=>{
+  await initMission(dir,base,{maxAttempts:8});
+  const ctx=await missionCaptureContext(dir);
+  assert.deepEqual(ctx.policy,base);
+  assert.equal(ctx.maxAttempts,8);
+  assert.equal(ctx.status.attempt,0);
+  assert.equal(ctx.status.pass,false);
+}));
+test("recordMission on cancelled mission returns recorded false with stop decision",()=>withDir(async dir=>{
+  await initMission(dir,base);
+  await writeFile(join(dir,"loop.cancel"),"");
+  const r=await recordMission(dir,{target:target(1)});
+  assert.equal(r.recorded,false);
+  assert.equal(r.decision,"stop");
+}));
+test("expectedAttempt mismatch throws",()=>withDir(async dir=>{
+  await initMission(dir,base);
+  await recordMission(dir,{target:target(0)});
+  await assert.rejects(recordMission(dir,{target:target(1)},{expectedAttempt:0}),/attempt changed/i);
+}));
+test("expectedPolicyHash mismatch on missionStatus throws",()=>withDir(async dir=>{
+  await initMission(dir,base);
+  await assert.rejects(missionStatus(dir,{expectedPolicyHash:"b".repeat(64)}),/policy hash mismatch/i);
+}));
