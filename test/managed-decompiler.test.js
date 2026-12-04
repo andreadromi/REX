@@ -18,3 +18,15 @@ async function launch(dir,engine,mode="ok"){
 }
 test("both managed providers invoke fixed subprocess arguments and return bounded output (synthetic launchers)",async()=>{for(const engine of ["jadx","ilspy"])await fixture(async dir=>{const {spec,options}=await launch(dir,engine),r=await managedDecompile(spec,options);assert.equal(r.provider,engine);assert.equal(r.files[0].code,"generated");assert.equal(r.complete,false);});});
 test("unapproved or changed inputs never launch and empty or failed outputs reject",()=>fixture(async dir=>{const {spec,options,marker}=await launch(dir,"jadx");await assert.rejects(managedDecompile({...spec,approved:false},options),/approval/);await assert.rejects(managedDecompile({...spec,expectedSha256:"0".repeat(64)},options),/digest mismatch/);await assert.rejects(stat(marker),{code:"ENOENT"});for(const mode of ["fail","empty"]){const r=await launch(dir,"jadx",mode);await assert.rejects(managedDecompile(r.spec,r.options));}}));
+
+test("real managed decompilers recover owned fixture classes", {skip:process.env.REX_MANAGED_TEST!=="1",timeout:240000},async()=>{
+ for(const [engine,artifact,expected] of [["jadx",process.env.REX_DEX_FIXTURE,"RexFixture"],["ilspy",process.env.REX_DLL_FIXTURE,"RexFixture"]]){
+  const bytes=await (await import("node:fs/promises")).readFile(artifact);
+  const spec={schemaVersion:1,approved:true,engine,artifact,expectedSha256:createHash("sha256").update(bytes).digest("hex"),includeCode:true};
+  const report=await managedDecompile(spec);
+  assert.equal(report.artifactSha256,spec.expectedSha256);
+  assert.equal(report.provider,engine);
+  assert.ok(report.files.some(f=>f.code?.includes(expected)&&f.code.includes("Answer")));
+  await assert.rejects(managedDecompile({...spec,expectedSha256:"0".repeat(64)}),/digest mismatch/);
+ }
+});

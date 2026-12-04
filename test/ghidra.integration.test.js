@@ -6,11 +6,12 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {execFile} from "node:child_process";
 import {promisify} from "node:util";
+import {ghidraHeadless} from "../src/ghidra-headless.js";
 import {ghidraQuery} from "../src/ghidra.js";
 import {inspectArtifact} from "../src/artifact.js";
 const run=promisify(execFile);
 test("Ghidra headless exports original fixture and known call edge",{
-  skip:process.env.REX_GHIDRA_TEST!=="1",timeout:240000
+  skip:process.env.REX_GHIDRA_TEST!=="1",timeout:480000
 },async()=>{
   if(!process.env.GHIDRA_HOME)throw Error("Set GHIDRA_HOME to a trusted local installation");
   if(!["linux","darwin"].includes(process.platform))throw Error("This fixture runner supports Linux and macOS");
@@ -34,5 +35,11 @@ test("Ghidra headless exports original fixture and known call edge",{
     assert.ok(middle,"middle function must be recovered");assert.ok(leaf,"leaf function must be recovered");
     assert.ok(report.calls.some(c=>c.from===middle.id&&c.to===leaf.id),"expected static call edge");
     assert.ok(ghidraQuery(report,{focus:middle.id,expectedSha256:sha256}).callees.items.some(f=>f.id===leaf.id));
+    const decoded=await ghidraHeadless({schemaVersion:1,approved:true,artifact:binary,expectedSha256:sha256,requested:[middle.id,leaf.id]});
+    assert.equal(decoded.artifactSha256,sha256);
+    assert.equal(decoded.decompilation.coverage.observed,2);
+    assert.equal(decoded.decompilation.coverage.unknown,0);
+    assert.deepEqual(decoded.decompilation.functions.map(f=>f.id),[middle.id,leaf.id]);
+    for(const f of decoded.decompilation.functions)assert.ok(f.code.trim().length>0);
   }finally{await rm(root,{recursive:true,force:true});}
 });
