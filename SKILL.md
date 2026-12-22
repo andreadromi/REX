@@ -1,16 +1,16 @@
 ---
 name: rex-fidelity
-description: Measure authorized software fidelity, maintain a fixed baseline, prioritize evidence and verify corrections across supported modalities.
+description: Measure how closely an authorized application or reimplementation matches a fixed reference, then prioritize and verify corrections. Use for clone or port fidelity checks, UI, pixel, motion, behavior or input/output comparison, evidence-based analysis of an authorized binary, and REX missions.
 ---
 
 # REX agent workflow
 
 1. Confirm authorization, scope, licenses, permissions and budgets. Use your own or authorized applications and an independent implementation when needed.
 2. Define required states and modalities: structured snapshots, pixels, motion, behavior, evidence. Capture both applications with the same OS, locale, theme, viewport and test data. Use the local web adapter for authorized localhost fixtures, or the read-only macOS AX helper where permissions allow. Never manufacture observations.
-3. Initialize a reference session with the approved snapshot. Do not modify the approved baseline. Record unsupported or inaccessible observations as unknown.
+3. Initialize a reference session with the approved snapshot (CLI `session-init`; sessions have no MCP tool). Do not modify the approved baseline. Record unsupported or inaccessible observations as unknown.
 4. Compare snapshots and run pixel, motion and behavior tools for each required scenario. Use the evidence graph to label conclusions observed, inferred or unknown, with source links. Header inspection does not reveal full architecture.
 5. Use rex_direct and rex_decide to prioritize the next small authorized correction. Preserve the previous capture, rebuild the target, recapture, use rex_drift against the same reference, re-run previously passed cases and evaluate the session. Do not change unrelated design details.
-6. Run rex_contract against explicit required scenarios; run an audit requiring every agreed modality; missing reports fail. The session gate only covers structured snapshots; the multi-modal audit is separate. A passed result means measured evidence agrees, not that every internal behavior is known.
+6. Run rex_contract against explicit required scenarios; run rex_audit for the agreed snapshot, pixels, motion and behavior reports; missing reports fail. rex_audit rejects `io`, so for CLI, API and file targets rex_contract is the gate for input/output. rex_evidence and rex_fuse reports carry no `pass` field, so judge evidence by their unresolved list, not through rex_audit. The session gate only covers structured snapshots; the multi-modal audit is separate. A passed result means measured evidence agrees, not that every internal behavior is known.
 7. Stop when the user requests it, permissions are missing, safety limits apply, evidence is inaccessible, or the iteration/stall budget is reached. Report unresolved findings honestly.
 
 Never override agent permissions or safety rules. REX is not a tool for bypassing protections or extracting secrets.
@@ -29,4 +29,4 @@ For approved disposable local web fixtures, use `draft-web-mission` to generate 
 
 ## Unified analysis engine (optional REA provider)
 
-Register only REX, not a separate REA agent server. Start with rex_engine_status. Use rex_compile_goal and rex_providers for the approved scope; discover the needed provider capability with rex_analysis_discover, then call rex_analysis_call with its exact arguments, authorized artifact digest and claim. The response preserves provider content and returns a conservative evidence observation for rex_fuse. A response digest proves what was returned, not the truth or identity of the artifact. Independently measure required observations before marking them observed. Use rex_contract, rex_audit and the approved persistent mission to decide completion. Provider failures or missing capabilities remain incomplete. Never bypass permission or budget limits.
+Register only REX, not a separate REA agent server. These tools exist only when the operator has configured REA; without them, use the core tools and report deep analysis as unavailable. When rex_engine_status is present, start with it. Use rex_compile_goal and rex_providers for the approved scope; discover the needed provider capability with rex_analysis_discover, then call rex_analysis_call with its exact arguments, authorized artifact digest and claim. The response preserves provider content and returns a conservative evidence observation for rex_fuse. A response digest proves what was returned, not the truth or identity of the artifact. Independently measure required observations before marking them observed. Use rex_contract and the approved persistent mission to decide completion, with rex_audit for the modalities it accepts. Provider failures or missing capabilities remain incomplete. Never bypass permission or budget limits.
